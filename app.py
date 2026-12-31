@@ -1,5 +1,6 @@
 from flask import Flask, abort, jsonify, request, send_from_directory
 from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 from models import COLORS, db, next_color, User, BingoData, Photo, Progress
 from config import Config
 from migrations import prepare_database
@@ -22,12 +23,25 @@ app.register_blueprint(photo_routes)
 with app.app_context():
     prepare_database()
 
-# Serve the frontend
+@app.errorhandler(HTTPException)
+def handle_error(error):
+    """Report API errors as JSON"""
+    if request.path.startswith('/api/'):
+        return jsonify({'error': error.description}), error.code
+    return error
+
+# Serve the frontend. It has its own routes, so any path that isn't a file or
+# part of the API gets the page.
 @app.route('/')
-def index():
+@app.route('/<path:path>')
+def index(path=''):
     return send_from_directory(app.static_folder, 'index.html')
 
 # API Routes
+
+@app.route('/api/<path:path>', methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
+def unknown_api_path(path):
+    abort(404)
 
 @app.route('/api/health', methods=['GET'])
 def health():
