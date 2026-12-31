@@ -29,11 +29,10 @@ The current look (cream, kraft, terracotta, Caveat) goes. It is the stock versio
 
 - The desk behind the paper is filled with the colour of whoever's card is open. Moving from your card to a friend's changes the whole screen from cobalt to tomato.
 - Players choose their pencil. Today the colour is a hash of the name, with four possibilities, so collisions are common. With more than six players, colours repeat and the name tells them apart.
-- Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1. Words also get a thin paper-coloured edge, which keeps both scribbles and rings off the letters.
+- Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1. Strokes go around the words, so this only matters in a square whose words leave little room: those get a faint pass behind the text.
 - Marigold is too light for text or thin lines on white (1.8:1). It fills areas, and graphite does the outlining.
 - Dark mode is scratch art: a black coating over rainbow foil. The last "pencil" is a toothpick, which switches this device to it; picking a pencil switches back. It is a choice of the person looking, so others still see your pencil color.
   - `scratch/Foil.jsx` puts one sheet of foil between the marks in hand ink and everything printed, so the colors run on from square to square.
-  - Words on scratched squares keep a patch of coating around them.
 
 ### Two inks
 
@@ -76,7 +75,7 @@ Where the energy goes:
 | Moment | How often | Motion |
 | --- | --- | --- |
 | Shuffle a new card | Once a year | Full show: the card is cut into squares, tossed, and laid back down |
-| Bingo | Up to 12 a year | The pencil rings all five squares in one loop. A strike-through would cover the words |
+| Bingo | Up to 12 a year | The pencil rings all five squares in one loop. A diagonal is ringed like a chain, one link for each square, woven through the corners. A strike-through would cover the words |
 | Finish an item | Up to 24 a year | The square scribbles in |
 | Switch cards, open a square | Daily | Quick paper move, under 300ms |
 | Navigate, type, scroll | Constantly | None |

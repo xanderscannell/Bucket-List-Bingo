@@ -14,6 +14,43 @@ function stroke(from, to, bow, width, opacity = 1) {
     return { d: `M${point(from)}Q${point(middle)} ${point(to)}`, width: round(width), opacity: Math.min(1, Math.round(opacity * 100) / 100) };
 }
 
+// The parts of the line from-to that keep clear of all boxes, as pairs of points.
+// A box is { x, y, w, h }. The gaps are uneven, as when coloring around words.
+export function goAround(from, to, boxes, clearance, { between }) {
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+    const length = Math.hypot(dx, dy);
+    if (boxes.length === 0 || length === 0) return [[from, to]];
+
+    const blocked = [];
+    for (const { x, y, w, h } of boxes) {
+        let [enter, leave] = [0, 1];
+        for (const [start, step, low, high] of [
+            [from[0], dx, x - clearance, x + w + clearance],
+            [from[1], dy, y - clearance, y + h + clearance]
+        ]) {
+            if (step === 0) {
+                if (start < low || start > high) leave = -1;
+                continue;
+            }
+            const [a, b] = [(low - start) / step, (high - start) / step];
+            enter = Math.max(enter, Math.min(a, b));
+            leave = Math.min(leave, Math.max(a, b));
+        }
+        if (leave > enter) blocked.push([enter - between(0, 2.5) / length, leave + between(0, 2.5) / length]);
+    }
+    blocked.sort((a, b) => a[0] - b[0]);
+
+    const at = (t) => [from[0] + dx * t, from[1] + dy * t];
+    const parts = [];
+    let clear = 0;
+    for (const [enter, leave] of [...blocked, [1, 1]]) {
+        // Too short a bit would only be a dot, unless the whole line is that short
+        if (enter > clear && ((enter - clear) * length > 3 || blocked.length === 0)) parts.push([at(clear), at(enter)]);
+        clear = Math.max(clear, leave);
+    }
+    return parts;
+}
+
 // Where a line crosses a w x h box, or null. The line passes `offset` from the
 // centre of the box and runs at `angle`.
 function crossBox(w, h, angle, offset) {
@@ -26,51 +63,67 @@ function crossBox(w, h, angle, offset) {
     return end > start ? [[px + ux * start, py + uy * start], [px + ux * end, py + uy * end]] : null;
 }
 
-function hatch({ between }, w, h, { angle, gap, width, opacity, reach }) {
+function hatch(random, w, h, boxes, { angle, gap, width, opacity, reach }) {
+    const { between } = random;
     const strokes = [];
     const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
     const extent = Math.hypot(w, h) / 2;
     let pen = null;
+    let lines = 0;
 
     for (let offset = -extent; offset < extent; offset += gap * between(0.7, 1.3)) {
         const crossing = crossBox(w, h, angle + between(-0.05, 0.05), offset);
         if (!crossing) continue;
 
         // Go there and back without lifting the pencil, missing the edge a little each time
-        const [from, to] = strokes.length % 2 ? crossing.toReversed() : crossing;
-        const direction = strokes.length % 2 ? -1 : 1;
+        const isBack = lines++ % 2 === 1;
+        const [from, to] = isBack ? crossing.toReversed() : crossing;
+        const direction = isBack ? -1 : 1;
         const miss = between(...reach) * direction;
         const end = [to[0] + ux * miss, to[1] + uy * miss];
-        strokes.push(stroke(pen ?? from, end, between(-2.5, 2.5), width * between(0.8, 1.2), opacity * between(0.75, 1.1)));
+        const [bow, pressure, shade] = [between(-2.5, 2.5), width * between(0.8, 1.2), opacity * between(0.75, 1.1)];
+        const parts = goAround(pen ?? from, end, boxes, width / 2 + 0.8, random);
+        for (const [a, b] of parts) strokes.push(stroke(a, b, parts.length > 1 ? 0 : bow, pressure, shade));
         pen = end;
     }
     return strokes;
 }
 
-// Colours in a w x h box: once lightly all over, then harder across part of it
-export function scribble(seed, w, h) {
+// A faint pass behind the words, only if they leave too little room to color in
+function behind(words, seed, w, h, options) {
+    const taken = words.reduce((sum, box) => sum + box.w * box.h, 0);
+    return taken > w * h * 0.45 ? hatch(seededRandom(`${seed}-behind`), w, h, [], options) : [];
+}
+
+// Colours in a w x h box, around the words in it: once lightly all over, then
+// harder across part of it
+export function scribble(seed, w, h, words = []) {
     const random = seededRandom(seed);
     const angle = random.between(-1.0, -0.55);
     return [
-        ...hatch(random, w, h, { angle, gap: 5.4, width: 5.2, opacity: 0.55, reach: [-4, 4] }),
-        ...hatch(random, w, h, { angle: angle + random.between(0.2, 0.4), gap: 11, width: 4, opacity: 0.5, reach: [-14, 1] })
+        ...behind(words, seed, w, h, { angle, gap: 5.4, width: 5.2, opacity: 0.26, reach: [-4, 4] }),
+        ...hatch(random, w, h, words, { angle, gap: 5.4, width: 5.2, opacity: 0.55, reach: [-4, 4] }),
+        ...hatch(random, w, h, words, { angle: angle + random.between(0.2, 0.4), gap: 11, width: 4, opacity: 0.5, reach: [-14, 1] })
     ];
 }
 
 // Scratches a w x h box off a coating: thinner and sharper than a pencil, and the
 // same everywhere, because it either comes off or it doesn't
-export function scratch(seed, w, h) {
+export function scratch(seed, w, h, words = []) {
     const random = seededRandom(seed);
     const angle = random.between(-1.0, -0.55);
     return [
-        ...hatch(random, w, h, { angle, gap: 5.2, width: 2.7, opacity: 1, reach: [-6, 4] }),
-        ...hatch(random, w, h, { angle: angle + random.between(0.25, 0.5), gap: 13, width: 1.8, opacity: 1, reach: [-22, 3] })
+        ...behind(words, seed, w, h, { angle, gap: 5.2, width: 2.7, opacity: 0.3, reach: [-6, 4] }),
+        ...hatch(random, w, h, words, { angle, gap: 5.2, width: 2.7, opacity: 1, reach: [-6, 4] }),
+        ...hatch(random, w, h, words, { angle: angle + random.between(0.25, 0.5), gap: 13, width: 1.8, opacity: 1, reach: [-22, 3] })
     ];
 }
 
-// Rings everything between two points, overlapping where the ends meet
-export function ring(seed, from, to, radius) {
-    const { between } = seededRandom(seed);
+// Rings everything between two points, overlapping where the ends meet, and
+// lifts the pencil at words in its way
+export function ring(seed, from, to, radius, words = []) {
+    const random = seededRandom(seed);
+    const { between } = random;
     const angle = Math.atan2(to[1] - from[1], to[0] - from[0]);
     const half = Math.hypot(to[0] - from[0], to[1] - from[1]) / 2 + Math.min(radius, 50);
     const centre = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
@@ -93,10 +146,44 @@ export function ring(seed, from, to, radius) {
             centre[1] + x * Math.sin(angle) + y * Math.cos(angle)
         ];
     });
-    return points.slice(1).map((to, i) => {
+    return points.slice(1).flatMap((to, i) => {
         const t = i / steps;
         const pressure = Math.min(1, 0.45 + t * 5, 0.35 + (1 - t) * 6);
-        return stroke(points[i], to, 0, 6 * pressure);
+        return goAround(points[i], to, words, 2, random).map(([a, b]) => stroke(a, b, 0, 6 * pressure));
+    });
+}
+
+// Rings squares that only touch at their corners, in one line: weaving down
+// through the corners and back up the other side, like the links of a chain. It
+// keeps to the edges of the squares, so it doesn't cross any words. `centres` are
+// their middles, from one end to the other.
+export function chain(seed, centres, w, h) {
+    const { between } = seededRandom(seed);
+    const lean = Math.sign(centres[1][0] - centres[0][0]); // 1 runs down to the right
+    const full = (n) => Math.sign(n) * Math.abs(n) ** 0.4;
+    const steps = 9;
+    const points = [];
+
+    // Half way round one square: from its first corner to its last, or back
+    function half([cx, cy], side, isBack) {
+        const wobble = between(-1.5, 1.5);
+        for (let i = 0; i <= steps; i++) {
+            const t = isBack ? 1 - i / steps : i / steps;
+            const angle = (-0.75 + (side > 0 ? t : -t)) * Math.PI;
+            points.push([
+                cx + lean * full(Math.cos(angle)) * (w / 2 - 1 + wobble) + between(-0.6, 0.6),
+                cy + full(Math.sin(angle)) * (h / 2 - 1 + wobble) + between(-0.6, 0.6)
+            ]);
+        }
+    }
+    centres.forEach((centre, i) => half(centre, i % 2 ? -1 : 1, false));
+    centres.toReversed().forEach((centre, i) => half(centre, (centres.length - 1 - i) % 2 ? 1 : -1, true));
+    half(centres[0], 1, false); // over the start again, a little way
+    points.length -= Math.round(steps / 2);
+
+    return points.slice(1).map((to, i) => {
+        const t = i / points.length;
+        return stroke(points[i], to, 0, 6 * Math.min(1, 0.45 + t * 5, 0.35 + (1 - t) * 6));
     });
 }
 

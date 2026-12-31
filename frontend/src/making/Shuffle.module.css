@@ -23,7 +23,7 @@
 .front {
     display: grid;
     place-items: center;
-    padding: 2px;
+    padding: 0 calc(4.5% - 1px);
     background: var(--paper);
     text-align: center;
     container-type: inline-size;

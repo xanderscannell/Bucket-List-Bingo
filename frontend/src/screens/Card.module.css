@@ -16,7 +16,7 @@
     place-items: center;
     min-width: 0;
     min-height: 0;
-    padding: 3px;
+    padding: 4.5%;
     border: 0;
     background: none;
     font: inherit;
@@ -43,9 +43,6 @@
     font-weight: 700;
     line-height: 1.18;
     font-variation-settings: var(--voice-people);
-    /* Keeps the coloring off the letters, as if you went round them */
-    -webkit-text-stroke: 3px var(--paper);
-    paint-order: stroke fill;
     text-wrap: balance;
     hyphens: auto;
     hyphenate-limit-chars: 8 3 3;
@@ -56,11 +53,6 @@
     -webkit-line-clamp: 6;
     overflow: hidden;
     transition: transform 120ms var(--settle);
-}
-
-/* Scratches are brighter than pencil, so a patch of coating is left around the words */
-:global([data-look='scratch']) .done .text {
-    filter: drop-shadow(0 0 2px #0d0d10) drop-shadow(0 0 2px #0d0d10) drop-shadow(0 0 3px #0d0d10) drop-shadow(0 0 3px #0d0d10);
 }
 
 .square:active:enabled .text { transform: scale(0.95); }

@@ -4,7 +4,6 @@
 
 [data-look='scratch'] .ink-hand {
     color: transparent;
-    -webkit-text-stroke: 0;
     background: var(--foil) fixed;
     background-clip: text;
 }
