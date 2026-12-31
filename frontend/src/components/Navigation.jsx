@@ -2,8 +2,8 @@ import { useState } from 'react';
 
 function NavButtons({ view, hasUser, isDark, onNavigate, onToggleDark }) {
     const links = [
-        ['users', 'Switch User'],
-        hasUser && ['card', 'My Bingo Card'],
+        ['users', 'Players'],
+        hasUser && ['card', 'Bingo Card'],
         ['statistics', 'Overview'],
         ['activity', 'Activity Feed'],
         view === 'creator' && ['creator', 'Create New Card']

@@ -6,29 +6,45 @@ async function request(endpoint, method = 'GET', body) {
     });
 
     if (!response.ok) {
-        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+        // This device was signed out. The page that loads says so.
+        if (response.status === 401) location.reload();
+        const error = new Error(`API Error: ${response.status} ${response.statusText}`);
+        error.status = response.status;
+        throw error;
     }
 
     return response.status === 204 ? null : response.json();
 }
+
+const cardPath = (userId, year) => `/users/${userId}/cards/${year}`;
+
+export const getSession = () => request('/session');
+export const previewLink = (token) => request('/session/preview', 'POST', { token });
+export const signIn = (token) => request('/session', 'POST', { token });
+export const signOut = () => request('/session', 'DELETE');
+
+// Replaces a user's personal link and signs out their devices. For admins.
+export const replaceLink = (userId) => request(`/users/${userId}/link`, 'POST');
+// A link that works for an hour, to sign in on one more device
+export const createDeviceLink = (userId) => request(`/users/${userId}/device-link`, 'POST');
 
 export const getUsers = () => request('/users');
 export const getUser = (userId) => request(`/users/${userId}`);
 export const createUser = (bingoData) => request('/users', 'POST', bingoData);
 export const deleteUser = (userId) => request(`/users/${userId}`, 'DELETE');
 
-export const getBingoData = (userId) => request(`/users/${userId}/data`);
-export const updateBingoData = (userId, data) => request(`/users/${userId}/data`, 'PUT', data);
+export const getCards = (year) => request(`/cards?year=${year}`);
+export const getCard = (userId, year) => request(cardPath(userId, year));
+export const saveCard = (userId, year, items) => request(cardPath(userId, year), 'PUT', { items });
+export const deleteCard = (userId, year) => request(cardPath(userId, year), 'DELETE');
 
-export const getProgress = (userId) => request(`/users/${userId}/progress`);
-export const updateProgress = (userId, progress) => request(`/users/${userId}/progress`, 'PUT', progress);
-export const resetProgress = (userId) => request(`/users/${userId}/reset-progress`, 'POST');
-export const markRandomized = (userId) => request(`/users/${userId}/randomize`, 'POST');
+// options: items is the shuffled order, if already chosen; again allows a second shuffle
+export const shuffleCard = (userId, year, options) => request(`${cardPath(userId, year)}/shuffle`, 'POST', options);
+export const resetProgress = (userId, year) => request(`${cardPath(userId, year)}/reset`, 'POST');
 
-export const getCellDetails = (userId, itemIndex) => request(`/users/${userId}/cell/${itemIndex}/details`);
-export const updateCellDetails = (userId, itemIndex, details) =>
-    request(`/users/${userId}/cell/${itemIndex}/details`, 'PUT', details);
-export const deleteCellDetails = (userId, itemIndex) =>
-    request(`/users/${userId}/cell/${itemIndex}/details`, 'DELETE');
+export const saveSquare = (userId, year, itemIndex, details) =>
+    request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'PUT', details);
+export const unmarkSquare = (userId, year, itemIndex) =>
+    request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'DELETE');
 
 export const getActivityFeed = () => request('/activity/feed');

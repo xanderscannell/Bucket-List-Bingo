@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import { bingoPositions, FREE_POSITION, hasPhotos, POSITIONS, toItemIndex } from '../bingo.js';
+import YearPicker from '../components/YearPicker.jsx';
 
 export default function CardView({
-    active, bingo, onOpenItem, onRandomize, onReset, onClear, onToggleDevMode, children
+    active, bingo, readOnly, onOpenItem, onRandomize, onReset, onClear, onToggleDevMode,
+    years, onSelectYear, creatableYears, onCreateYear, children
 }) {
     const { card, cellRefs, shuffling, highlighted, pulsing, clearPulse } = bingo;
     const { data, progress } = card;
@@ -59,7 +61,19 @@ export default function CardView({
         <div className={`view ${active ? 'active' : ''}`}>
             <div className="container">
                 <h1>{data.userName && `${data.userName}'s `}{data.year} Bingo Bucket List</h1>
-                <div className="subtitle no-print">Click to mark completed!</div>
+                <div className="subtitle no-print">
+                    {readOnly ? 'Click a completed square to see its story!' : 'Click to mark completed!'}
+                </div>
+
+                {(years.length > 1 || creatableYears.length > 0) && (
+                    <YearPicker years={years} selected={card.year} onSelect={onSelectYear}>
+                        {creatableYears.map(year => (
+                            <button key={year} className="btn btn-secondary btn-sm" onClick={() => onCreateYear(year)}>
+                                Create {year} card
+                            </button>
+                        ))}
+                    </YearPicker>
+                )}
 
                 <div className="bingo-card">{POSITIONS.map(renderCell)}</div>
 
@@ -69,19 +83,25 @@ export default function CardView({
                     <span className="no-print">Your progress is synced automatically across all devices.</span>
                 </div>
 
-                <button
-                    className="btn btn-accent btn-lg btn-block randomize-button no-print"
-                    onClick={onRandomize}
-                    disabled={progress.randomized || shuffling}
-                    style={progress.randomized ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
-                >
-                    {progress.randomized ? 'Already Randomized' : 'Randomize!'}
-                </button>
+                {!readOnly && (
+                    <button
+                        className="btn btn-accent btn-lg btn-block randomize-button no-print"
+                        onClick={onRandomize}
+                        disabled={progress.randomized || shuffling}
+                        style={progress.randomized ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
+                    >
+                        {progress.randomized ? 'Already Randomized' : 'Randomize!'}
+                    </button>
+                )}
 
                 <div className="buttons">
                     <button className="btn btn-primary" onClick={() => window.print()}>Print</button>
-                    <button className="btn btn-secondary" onClick={onReset}>Reset All Progress</button>
-                    <button className="btn btn-danger" onClick={onClear}>Clear Bingo Card</button>
+                    {!readOnly && (
+                        <>
+                            <button className="btn btn-secondary" onClick={onReset}>Reset All Progress</button>
+                            <button className="btn btn-danger" onClick={onClear}>Clear Bingo Card</button>
+                        </>
+                    )}
                 </div>
 
                 {children}

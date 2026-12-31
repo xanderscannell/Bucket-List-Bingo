@@ -55,6 +55,14 @@ docker logs --tail 50 bingo-web-1                              # logs
 /opt/bingo/deploy.sh "$(sudo -u mike git -C /home/mike/git/Bucket-List-Bingo rev-parse HEAD)"   # redeploy
 ```
 
+Everyone needs a personal link to sign in. This makes a player an admin and prints a link
+for them (add `--new` if they aren't a player yet). Open it after the site's address, as in
+`https://example.com/join#...`. An admin makes everyone else's links in the app, under Players.
+
+```bash
+docker exec bingo-web-1 python make_admin.py "Sam"
+```
+
 To restore a backup:
 
 ```bash
@@ -65,5 +73,9 @@ docker start bingo-web-1
 
 ## Schema changes
 
-`db.create_all()` adds new tables but doesn't change existing ones. Run a migration on
-the live database before merging code that needs a new column.
+The app migrates its own database when it starts ([migrations.py](../migrations.py)), so a
+deploy needs no extra step. The migration is one transaction: if it fails, the database is
+unchanged, the container isn't healthy, and the deploy goes back to the previous image.
+
+A rollback keeps the migrated database, so a migration must leave it usable by the
+previous release. Test one on a copy of a backup before merging it.

@@ -7,8 +7,11 @@ import { launchConfetti, sleep } from './utils.js';
 const SWAP_COUNT = 40;
 const SWAP_EASING = 'cubic-bezier(0.68, -0.55, 0.265, 1.55)';
 
+const cardKey = (userId, year) => `${userId}/${year}`;
+
 const emptyCard = () => ({
     userId: null,
+    year: null,
     data: { userName: '', year: new Date().getFullYear(), items: Array(ITEM_COUNT).fill('') },
     progress: { markedCells: [], cellDetails: {}, randomized: false }
 });
@@ -29,57 +32,55 @@ export function useBingoCard() {
     const [pulsing, setPulsing] = useState(null);
     // Card cell elements by item index, for the shuffle animation
     const cellRefs = useRef([]);
-    // The user whose card should be on screen. Work that finishes after a
-    // switch to another user must not be shown on that user's card.
-    const shownUserId = useRef(null);
+    // The card that should be on screen. Work that finishes after a switch to
+    // another user or year must not be shown on that card.
+    const shownKey = useRef(null);
 
-    function updateCard(userId, changes) {
-        setCard(current => (current.userId === userId ? { ...current, ...changes } : current));
+    function changeCard(key, change) {
+        setCard(current => (cardKey(current.userId, current.year) === key ? change(current) : current));
     }
 
-    async function loadCard(userId) {
-        shownUserId.current = userId;
-        if (!userId) {
+    // Show a card from the server, which has both the items and the progress
+    function showSaved(saved) {
+        changeCard(cardKey(saved.userId, saved.year), current => ({ ...current, data: saved, progress: saved }));
+    }
+
+    async function loadCard(userId, year) {
+        const key = cardKey(userId, year);
+        shownKey.current = key;
+        if (!userId || !year) {
             setCard(emptyCard());
             return;
         }
 
-        let next = { ...emptyCard(), userId };
+        let next = { ...emptyCard(), userId, year };
         try {
-            const [data, progress] = await Promise.all([api.getBingoData(userId), api.getProgress(userId)]);
-            next = { userId, data, progress };
+            const saved = await api.getCard(userId, year);
+            next = { userId, year, data: saved, progress: saved };
         } catch (error) {
             console.error('Error loading bingo card:', error);
         }
-        if (shownUserId.current === userId) setCard(next);
+        if (shownKey.current === key) setCard(next);
     }
 
     async function completeItem(itemIndex, details) {
-        const { userId, progress } = card;
-        const before = progress.markedCells;
-        const markedCells = before.includes(itemIndex) ? before : [...before, itemIndex].sort((a, b) => a - b);
-
-        await api.updateCellDetails(userId, itemIndex, details);
-        updateCard(userId, { progress: await api.updateProgress(userId, { markedCells }) });
+        const saved = await api.saveSquare(card.userId, card.year, itemIndex, details);
+        showSaved(saved);
 
         setPulsing(itemIndex);
-        if (countBingos(markedCells) > countBingos(before)) launchConfetti();
+        if (countBingos(saved.markedCells) > countBingos(card.progress.markedCells)) launchConfetti();
     }
 
     async function unmarkItem(itemIndex) {
-        const { userId, progress } = card;
-        const markedCells = progress.markedCells.filter(index => index !== itemIndex);
-
-        await api.deleteCellDetails(userId, itemIndex);
-        updateCard(userId, { progress: await api.updateProgress(userId, { markedCells }) });
+        showSaved(await api.unmarkSquare(card.userId, card.year, itemIndex));
     }
 
     async function resetProgress() {
-        updateCard(card.userId, { progress: await api.resetProgress(card.userId) });
+        showSaved(await api.resetProgress(card.userId, card.year));
     }
 
-    async function animateSwap(userId, items, a, b, speed) {
-        const isShown = () => shownUserId.current === userId;
+    async function animateSwap(key, items, a, b, speed) {
+        const isShown = () => shownKey.current === key;
         const next = swapped(items, a, b);
         if (!isShown()) return next;
 
@@ -104,39 +105,36 @@ export function useBingoCard() {
 
         // Swap the text in the same frame as the cells jump back, so that the
         // jump can't be seen.
-        flushSync(() => setCard(current => (
-            current.userId === userId ? { ...current, data: { ...current.data, items: next } } : current
-        )));
+        flushSync(() => changeCard(key, current => ({ ...current, data: { ...current.data, items: next } })));
         animations.forEach(animation => animation.cancel());
 
         await sleep(100 / speed);
         return next;
     }
 
-    // Shuffle with an animation. This uses up the card's one randomization.
-    async function shuffleCard() {
+    // Shuffle with an animation. This uses up the card's one randomization,
+    // unless `again` is set, for developer mode.
+    async function shuffleCard(again = false) {
         if (isShuffling.current) return;
-        const { userId } = card;
+        const { userId, year } = card;
+        const key = cardKey(userId, year);
         isShuffling.current = true;
         setShuffling(true);
         try {
-            const data = await api.getBingoData(userId);
-            let { items } = data;
+            let { items } = await api.getCard(userId, year);
 
             for (let swap = 0; swap < SWAP_COUNT; swap++) {
                 const a = Math.floor(Math.random() * ITEM_COUNT);
                 const b = (a + 1 + Math.floor(Math.random() * (ITEM_COUNT - 1))) % ITEM_COUNT;
                 // Speeds up from 1x to 5x
-                items = await animateSwap(userId, items, a, b, 1 + (swap / SWAP_COUNT) * 4);
+                items = await animateSwap(key, items, a, b, 1 + (swap / SWAP_COUNT) * 4);
             }
 
-            await api.updateBingoData(userId, { ...data, items });
-            await api.resetProgress(userId);
-            updateCard(userId, { data: { ...data, items }, progress: await api.markRandomized(userId) });
+            showSaved(await api.shuffleCard(userId, year, { items, again }));
         } catch (error) {
             console.error('Error randomizing card:', error);
             alert('Failed to randomize the card. Please try again.');
-            if (shownUserId.current === userId) await loadCard(userId);
+            if (shownKey.current === key) await loadCard(userId, year);
         } finally {
             isShuffling.current = false;
             setShuffling(false);
@@ -145,15 +143,7 @@ export function useBingoCard() {
 
     // Shuffle without the animation, for developer mode
     async function shuffleInstantly() {
-        const { userId } = card;
-        const data = await api.getBingoData(userId);
-        let { items } = data;
-        for (let i = items.length - 1; i > 0; i--) {
-            items = swapped(items, i, Math.floor(Math.random() * (i + 1)));
-        }
-
-        await api.updateBingoData(userId, { ...data, items });
-        updateCard(userId, { data: { ...data, items }, progress: await api.resetProgress(userId) });
+        showSaved(await api.shuffleCard(card.userId, card.year, { again: true }));
     }
 
     return {

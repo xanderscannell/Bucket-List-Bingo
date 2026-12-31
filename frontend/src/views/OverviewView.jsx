@@ -3,22 +3,21 @@ import * as api from '../api.js';
 import { countBingos, FREE_POSITION, hasPhotos, ITEM_COUNT, POSITIONS, toItemIndex } from '../bingo.js';
 import EmptyState from '../components/EmptyState.jsx';
 import { CardsSkeleton, LeaderboardSkeleton } from '../components/Skeletons.jsx';
+import YearPicker from '../components/YearPicker.jsx';
 import { userColorIndex } from '../utils.js';
+import { defaultYear } from '../years.js';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const AVATAR_COLORS = ['var(--terracotta)', 'var(--sage)', 'var(--golden)', 'var(--dusty-rose)'];
 
-async function fetchCards() {
-    const users = await api.getUsers();
-    return Promise.all(users.map(async user => {
-        const [data, progress] = await Promise.all([api.getBingoData(user.id), api.getProgress(user.id)]);
-        return {
-            user,
-            data,
-            progress,
-            completed: progress.markedCells.length,
-            bingos: countBingos(progress.markedCells)
-        };
+async function fetchCards(year) {
+    const cards = year ? await api.getCards(year) : [];
+    return cards.map(card => ({
+        user: { id: card.userId, name: card.userName },
+        data: card,
+        progress: card,
+        completed: card.markedCells.length,
+        bingos: countBingos(card.markedCells)
     }));
 }
 
@@ -91,16 +90,31 @@ function MiniCard({ card, onClick }) {
     );
 }
 
-export default function OverviewView({ onOpenCard, onCreate }) {
+export default function OverviewView({ onOpenCard, onGoToCard }) {
+    const [users, setUsers] = useState(null);
+    const [chosenYear, setChosenYear] = useState(null);
     const [cards, setCards] = useState(null);
     const [failed, setFailed] = useState(false);
 
+    const years = [...new Set(users?.flatMap(user => user.years))].sort();
+    const year = chosenYear ?? defaultYear(years);
+
+    function handleError(error) {
+        console.error('Error loading overview:', error);
+        setFailed(true);
+    }
+
     useEffect(() => {
-        fetchCards().then(setCards, error => {
-            console.error('Error loading overview:', error);
-            setFailed(true);
-        });
+        api.getUsers().then(setUsers, handleError);
     }, []);
+
+    useEffect(() => {
+        if (!users) return;
+        let isCurrent = true;
+        setCards(null);
+        fetchCards(year).then(loaded => { if (isCurrent) setCards(loaded); }, handleError);
+        return () => { isCurrent = false; };
+    }, [users, year]);
 
     function renderLeaderboard(emptyTitle, emptyDescription, props) {
         if (failed) return null;
@@ -115,7 +129,7 @@ export default function OverviewView({ onOpenCard, onCreate }) {
         if (cards.length === 0) {
             return (
                 <EmptyState icon="🎯" title="No cards yet!" description="Create a bingo card to see the overview.">
-                    <button className="btn btn-primary" onClick={onCreate}>Create a Card</button>
+                    <button className="btn btn-primary" onClick={onGoToCard}>Go to My Card</button>
                 </EmptyState>
             );
         }
@@ -129,6 +143,8 @@ export default function OverviewView({ onOpenCard, onCreate }) {
     return (
         <div className="view active">
             <div className="container" style={{ maxWidth: 1400 }}>
+                {years.length > 1 && <YearPicker years={years} selected={year} onSelect={setChosenYear} />}
+
                 <div className="section-divider" style={{ marginTop: 0 }}>
                     <h2>Leaderboard</h2>
                 </div>

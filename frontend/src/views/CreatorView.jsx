@@ -1,21 +1,20 @@
 import { useRef } from 'react';
 import { SAMPLE_ITEMS } from '../sampleItems.js';
 
-export default function CreatorView({ active, onCreate, renderDevPanel }) {
+export default function CreatorView({ active, userName, year, onCreate, renderDevPanel }) {
     const form = useRef(null);
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
         const values = new FormData(form.current);
-        onCreate({
-            userName: values.get('userName'),
+        const created = await onCreate({
             items: values.getAll('item'),
-            year: new Date().getFullYear()
+            year
         });
+        if (created) form.current.reset();
     }
 
     function fillWithSamples() {
-        form.current.elements.userName.value = 'Demo User';
         [...form.current.elements.item].forEach((input, i) => { input.value = SAMPLE_ITEMS[i]; });
         alert('Form filled with sample data! 📝');
     }
@@ -23,17 +22,12 @@ export default function CreatorView({ active, onCreate, renderDevPanel }) {
     return (
         <div className={`view ${active ? 'active' : ''}`}>
             <div className="container">
-                <h1>Create Your Bingo Bucket List</h1>
+                <h1>Create {userName}'s {year} Bingo Bucket List</h1>
                 <div className="subtitle">
-                    Fill in your name and 24 bucket list items to create your personalized bingo card
+                    Fill in 24 bucket list items to create your personalized bingo card
                 </div>
 
                 <form ref={form} onSubmit={handleSubmit}>
-                    <div className="form-section">
-                        <label htmlFor="userName">Name</label>
-                        <input type="text" id="userName" name="userName" placeholder="Enter your name" required />
-                    </div>
-
                     <div className="form-section">
                         <label>Your 24 Bucket List Items</label>
                         <div className="items-grid">
@@ -45,6 +39,8 @@ export default function CreatorView({ active, onCreate, renderDevPanel }) {
                                         id={`item${i + 1}`}
                                         name="item"
                                         placeholder={placeholder}
+                                        pattern=".*\S.*"
+                                        maxLength={200}
                                         required
                                     />
                                 </div>

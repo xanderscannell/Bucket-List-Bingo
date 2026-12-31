@@ -9,18 +9,23 @@ import { SAMPLE_ITEMS } from './sampleItems.js';
 import { useBingoCard } from './useBingoCard.js';
 import { useDarkMode } from './useDarkMode.js';
 import { downloadJson, pickJsonFile, today } from './utils.js';
+import { creatableYears, defaultYear } from './years.js';
 import ActivityView from './views/ActivityView.jsx';
 import CardView from './views/CardView.jsx';
 import CreatorView from './views/CreatorView.jsx';
 import OverviewView from './views/OverviewView.jsx';
 import UsersView from './views/UsersView.jsx';
 
-const CURRENT_USER_KEY = 'currentUserId';
-
-export default function App() {
+// session says who is signed in. They can look at everyone's cards, and
+// change their own, or any card if they are an admin.
+export default function App({ session: { user: me, isAdmin } }) {
     const [isDark, toggleDarkMode] = useDarkMode();
     const [view, setView] = useState(null);
-    const [currentUserId, setCurrentUserId] = useState(null);
+    const [currentUser, setCurrentUser] = useState(null);
+    const currentUserId = currentUser?.id ?? null;
+    const canEdit = isAdmin || currentUserId === me.id;
+    // The year the open form makes a card of
+    const [newCardYear, setNewCardYear] = useState(null);
     const [devMode, setDevMode] = useState(false);
     const bingo = useBingoCard();
     const { card } = bingo;
@@ -30,28 +35,9 @@ export default function App() {
     const [itemModal, setItemModal] = useState(null);
     const [photoViewer, setPhotoViewer] = useState(null);
 
-    // Choose the first view: the saved user's card if there is one
+    // Start on your own card, or the form if you have none
     useEffect(() => {
-        async function start() {
-            let users = [];
-            try {
-                users = await api.getUsers();
-            } catch (error) {
-                console.error('Error fetching users:', error);
-            }
-
-            const savedUserId = localStorage.getItem(CURRENT_USER_KEY);
-            if (users.length === 0) {
-                setView('creator');
-            } else if (users.some(user => user.id === savedUserId)) {
-                await selectUser(savedUserId);
-                setView('card');
-            } else {
-                localStorage.removeItem(CURRENT_USER_KEY);
-                setView('users');
-            }
-        }
-        start();
+        selectUser(me).then(() => (me.years.length > 0 ? setView('card') : openCreator()));
     }, []);
 
     // Escape closes the topmost overlay
@@ -68,19 +54,22 @@ export default function App() {
 
     // ===== Users =====
 
-    async function selectUser(userId) {
-        setCurrentUserId(userId);
-        if (userId) localStorage.setItem(CURRENT_USER_KEY, userId);
-        else localStorage.removeItem(CURRENT_USER_KEY);
-        await bingo.loadCard(userId);
+    async function selectUser(user, year = defaultYear(user?.years ?? [])) {
+        setCurrentUser(user);
+        await bingo.loadCard(user?.id, year);
     }
 
-    // Create a user and make them current. Returns whether it worked.
-    async function createUser(bingoData, progress) {
+    // Create a user and make them current, for developer mode. Returns whether it worked.
+    // markedCells is for an imported card that was already in use.
+    async function createUser(bingoData, markedCells) {
         try {
             const { user } = await api.createUser(bingoData);
-            if (progress) await api.updateProgress(user.id, progress);
-            await selectUser(user.id);
+            if (markedCells) {
+                // Sending the order it already has unlocks the card without shuffling it
+                await api.shuffleCard(user.id, bingoData.year, { items: bingoData.items });
+                for (const index of markedCells) await api.saveSquare(user.id, bingoData.year, index, {});
+            }
+            await selectUser(user, bingoData.year);
             return true;
         } catch (error) {
             console.error('Error creating user:', error);
@@ -89,13 +78,30 @@ export default function App() {
         }
     }
 
+    // Give the current user a card for another year. Returns whether it worked.
+    async function createCard({ year, items }) {
+        try {
+            await api.saveCard(currentUserId, year, items);
+            await selectUser(await api.getUser(currentUserId), year);
+            return true;
+        } catch (error) {
+            console.error('Error creating card:', error);
+            alert('Failed to create the card. Please try again.');
+            return false;
+        }
+    }
+
+    function openCreator(year = creatableYears().at(-1)) {
+        setNewCardYear(year);
+        setView('creator');
+    }
+
     // Returns the remaining users, or null if deleting failed
     async function deleteUser(userId) {
         try {
             await api.deleteUser(userId);
             const remaining = await api.getUsers();
-            if (userId === currentUserId) await selectUser(remaining[0]?.id ?? null);
-            if (remaining.length === 0) setView('creator');
+            if (userId === currentUserId) await selectUser(remaining.find(user => user.id === me.id));
             return remaining;
         } catch (error) {
             console.error('Error deleting user:', error);
@@ -106,7 +112,18 @@ export default function App() {
 
     // ===== Card actions =====
 
-    async function openOwnItem(itemIndex) {
+    async function fetchDetails({ userId, year }, itemIndex) {
+        return (await api.getCard(userId, year)).cellDetails[itemIndex];
+    }
+
+    async function openItem(itemIndex) {
+        if (!canEdit) {
+            if (card.progress.markedCells.includes(itemIndex)) {
+                await openItemReadOnly(card, itemIndex, card.data.items[itemIndex]);
+            }
+            return;
+        }
+
         if (!card.progress.randomized) {
             alert('Please randomize your card first before marking items as complete!');
             return;
@@ -115,7 +132,7 @@ export default function App() {
         try {
             const text = card.data.items[itemIndex];
             const isMarked = card.progress.markedCells.includes(itemIndex);
-            const existing = isMarked ? await api.getCellDetails(card.userId, itemIndex) : null;
+            const existing = isMarked ? await fetchDetails(card, itemIndex) : null;
 
             let title = `Complete: ${text}`;
             let saveLabel = 'Save & Mark Complete';
@@ -142,7 +159,7 @@ export default function App() {
 
     async function unmarkItem(itemIndex) {
         try {
-            const details = await api.getCellDetails(card.userId, itemIndex);
+            const details = await fetchDetails(card, itemIndex);
             const hasContent = details?.photos?.length || details?.notes?.trim();
             if (hasContent
                 && !confirm('Are you sure you want to unmark this item? This will delete all photos and notes.')) {
@@ -157,9 +174,9 @@ export default function App() {
     }
 
     // Show anyone's completed item, read-only
-    async function openItemReadOnly(userId, itemIndex, title) {
+    async function openItemReadOnly(ownerCard, itemIndex, title) {
         try {
-            const details = await api.getCellDetails(userId, itemIndex);
+            const details = await fetchDetails(ownerCard, itemIndex);
             if (details) setItemModal({ title, details });
             else alert('No details available for this item.');
         } catch (error) {
@@ -177,9 +194,9 @@ export default function App() {
         // Ask the server, as another device may have randomized this card
         if (!devMode) {
             try {
-                if ((await api.getProgress(currentUserId)).randomized) {
+                if ((await api.getCard(currentUserId, card.year)).randomized) {
                     alert('You have already randomized this card once. You cannot randomize it again.');
-                    await bingo.loadCard(currentUserId);
+                    await bingo.loadCard(currentUserId, card.year);
                     return;
                 }
             } catch (error) {
@@ -188,11 +205,11 @@ export default function App() {
                 return;
             }
         }
-        await bingo.shuffleCard();
+        await bingo.shuffleCard(devMode);
     }
 
     async function resetProgress() {
-        if (!currentUserId || !confirm('Are you sure you want to reset all your progress?')) return;
+        if (!currentUserId || !confirm('Are you sure you want to reset all your progress? This will also delete the photos and notes.')) return;
         try {
             await bingo.resetProgress();
         } catch (error) {
@@ -203,8 +220,13 @@ export default function App() {
 
     async function clearCard() {
         if (!currentUserId) return;
-        if (confirm('Are you sure you want to delete this bingo card? This will remove your user and all data.')) {
-            await deleteUser(currentUserId);
+        if (!confirm(`Are you sure you want to delete this ${card.year} bingo card?`)) return;
+        try {
+            await api.deleteCard(currentUserId, card.year);
+            await selectUser(await api.getUser(currentUserId));
+        } catch (error) {
+            console.error('Error deleting card:', error);
+            alert('Failed to delete the card. Please try again.');
         }
     }
 
@@ -239,16 +261,12 @@ export default function App() {
             return;
         }
         try {
-            const [user, bingoData, progress] = await Promise.all([
-                api.getUser(currentUserId),
-                api.getBingoData(currentUserId),
-                api.getProgress(currentUserId)
-            ]);
-            downloadJson(`bingo-${user.name}-data.json`, {
-                user,
-                bingoData,
-                progress: progress.markedCells,
-                randomized: progress.randomized
+            const { userName, year, items, markedCells, randomized } = await api.getCard(currentUserId, card.year);
+            downloadJson(`bingo-${userName}-data.json`, {
+                user: currentUser,
+                bingoData: { userName, year, items },
+                progress: markedCells,
+                randomized
             });
         } catch (error) {
             console.error('Error exporting data:', error);
@@ -263,10 +281,7 @@ export default function App() {
             const { user, bingoData, progress, randomized } = JSON.parse(text);
             if (!user || !bingoData) throw new Error('this is not an exported bingo card');
 
-            const created = await createUser(bingoData, {
-                markedCells: progress || [],
-                randomized: randomized || false
-            });
+            const created = await createUser(bingoData, randomized ? progress || [] : null);
             if (created) alert('Data imported successfully! 📥');
         } catch (error) {
             alert('Error importing data: ' + error.message);
@@ -281,12 +296,12 @@ export default function App() {
                 actions={[
                     ['Visual Randomizer', randomizeCard],
                     ['Instant Randomize', randomizeInstantly],
-                    ['Fill Random Items', fillRandomItems],
+                    isAdmin && ['Fill Random Items', fillRandomItems],
                     ['Export Data (JSON)', exportData],
-                    ['Import Data (JSON)', importData],
+                    isAdmin && ['Import Data (JSON)', importData],
                     ...extraActions,
                     ['Close Dev Mode', () => setDevMode(false)]
-                ]}
+                ].filter(Boolean)}
             />
         );
     }
@@ -310,30 +325,42 @@ export default function App() {
                 <CardView
                     active={view === 'card'}
                     bingo={bingo}
-                    onOpenItem={openOwnItem}
+                    onOpenItem={openItem}
+                    readOnly={!canEdit}
                     onRandomize={randomizeCard}
                     onReset={resetProgress}
                     onClear={clearCard}
-                    onToggleDevMode={() => setDevMode(!devMode)}
+                    onToggleDevMode={() => setDevMode(canEdit && !devMode)}
+                    years={currentUser?.years ?? []}
+                    onSelectYear={year => selectUser(currentUser, year)}
+                    creatableYears={currentUser && canEdit ? creatableYears().filter(year => !currentUser.years.includes(year)) : []}
+                    onCreateYear={openCreator}
                 >
                     {renderDevPanel()}
                 </CardView>
                 <CreatorView
                     active={view === 'creator'}
-                    onCreate={async bingoData => { if (await createUser(bingoData)) setView('card'); }}
+                    userName={currentUser?.name}
+                    year={newCardYear}
+                    onCreate={async bingoData => {
+                        const created = await createCard(bingoData);
+                        if (created) setView('card');
+                        return created;
+                    }}
                     renderDevPanel={renderDevPanel}
                 />
 
                 {view === 'users' && (
                     <UsersView
                         currentUserId={currentUserId}
-                        onSelect={async userId => { await selectUser(userId); setView('card'); }}
+                        onSelect={async user => { await selectUser(user); setView('card'); }}
                         onDelete={deleteUser}
-                        onCreate={() => setView('creator')}
+                        me={me}
+                        isAdmin={isAdmin}
                     />
                 )}
                 {view === 'statistics' && (
-                    <OverviewView onOpenCard={setFullscreenCard} onCreate={() => setView('creator')} />
+                    <OverviewView onOpenCard={setFullscreenCard} onGoToCard={() => setView('card')} />
                 )}
                 {view === 'activity' && (
                     <ActivityView onOpenItem={openItemReadOnly} onGoToCard={() => setView('card')} />
