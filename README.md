@@ -192,7 +192,7 @@ The application uses SQLite (stored in `instance/bingo.db`) with three tables:
 
 Change the port in `app.py`:
 ```python
-app.run(debug=True, host='0.0.0.0', port=5001)  # Change to 5001 or any available port
+app.run(debug=debug, host='0.0.0.0', port=5001)  # Change to 5001 or any available port
 ```
 
 ### Can't connect from another device?
@@ -216,10 +216,11 @@ Photos are stored as base64-encoded images in the database. If your database gro
 
 ### Debug Mode
 
-The server runs in debug mode by default. For production, change in `app.py`:
-```python
-app.run(debug=False, host='0.0.0.0', port=5000)
-```
+Debug mode is off by default. To turn it on for local development, set `FLASK_DEBUG=1` before running `python app.py`. Never use it on a public server.
+
+### Deployment
+
+Pushes to `master` are tested and deployed by GitHub Actions. See [deploy/README.md](deploy/README.md).
 
 ### Secret Key
 

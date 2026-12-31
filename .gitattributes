@@ -1,0 +1,2 @@
+# Runs on Linux, so must not be checked out with CRLF.
+*.sh text eol=lf

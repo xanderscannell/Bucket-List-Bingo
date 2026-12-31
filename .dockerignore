@@ -1,0 +1,12 @@
+.git
+.github
+.context
+.claude
+**/__pycache__
+venv
+.venv
+instance
+data
+database_backups
+**/*.db*
+.env*
