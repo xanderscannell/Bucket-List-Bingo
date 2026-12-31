@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: proposal, nothing built yet. Written 2026-12-31.
+Status: step 1 is built as a study page (`frontend/study.html`), waiting for a verdict on a real phone. Written 2026-12-31.
 
 ## The idea
 
@@ -29,7 +29,7 @@ The current look (cream, kraft, terracotta, Caveat) goes. It is the stock versio
 
 - The desk behind the paper is filled with the colour of whoever's card is open. Moving from your card to a friend's changes the whole screen from cobalt to tomato.
 - Players choose their pencil. Today the colour is a hash of the name, with four possibilities, so collisions are common. With more than six players, colours repeat and the name tells them apart.
-- Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1.
+- Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1. Words also get a thin paper-coloured edge, which keeps both scribbles and rings off the letters.
 - Marigold is too light for text or thin lines on white (1.8:1). It fills areas, and graphite does the outlining.
 - Dark mode is black drawing paper with a white pencil, designed separately and not inverted.
 
@@ -61,7 +61,7 @@ Where the energy goes:
 | Moment | How often | Motion |
 | --- | --- | --- |
 | Shuffle a new card | Once a year | Full show: the card is cut into squares, tossed, and laid back down |
-| Bingo | Up to 12 a year | The pencil strikes through all five squares in one stroke, then the player writes the count |
+| Bingo | Up to 12 a year | The pencil rings all five squares in one loop. A strike-through would cover the words |
 | Finish an item | Up to 24 a year | The square scribbles in |
 | Switch cards, open a square | Daily | Quick paper move, under 300ms |
 | Navigate, type, scroll | Constantly | None |
@@ -104,7 +104,7 @@ On phones, squares are taller than they are wide. The longest item on the real c
 
 ```
 frontend/src/
-  ink/        Marks: scribble, strike, circle, tally. Path generators plus one <Mark> component
+  ink/        Marks: scribble, ring, tally, grid. Path generators plus one <Mark> component
   paper/      Surfaces: Desk, Sheet, Square, Photo. Tilt, layering, springs
   ui/         Button, Field, Dialog, Tabs. Quiet and accessible
   data/       API calls and queries
@@ -136,10 +136,10 @@ The site also has no accounts: anyone who can reach it can edit or delete any ca
 
 ## Order of work
 
-1. **One square.** A throwaway page with a single square that scribbles in, one row that gets struck through, both type voices, and the six pencils. Judged on a real phone. Everything else depends on this feeling like a pencil and staying smooth, and it is cheap to redo here.
+1. **One square.** A study page with a card that scribbles in, a ring around a finished line, both type voices, and the six pencils. Judged on a real phone. Everything else depends on this feeling like a pencil and staying smooth, and it is cheap to redo here.
 2. **Years and photos.** The backend changes above, with a migration tested on a copy of the live database.
 3. **Foundation.** Tokens, `ink/`, `paper/`, routing, data.
-4. **My card**, including the square sheet and the bingo strike.
+4. **My card**, including the square sheet and the bingo ring.
 5. **Making a card**, including the shuffle.
 6. **Everyone.**
 7. **The year.**

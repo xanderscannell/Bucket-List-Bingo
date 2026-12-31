@@ -14,7 +14,7 @@ const LINES = [
     FIVE.map(i => (i + 1) * 4)
 ];
 
-function completedLines(markedCells) {
+export function completedLines(markedCells) {
     const isMarked = (position) => position === FREE_POSITION || markedCells.includes(toItemIndex(position));
     return LINES.filter(line => line.every(isMarked));
 }

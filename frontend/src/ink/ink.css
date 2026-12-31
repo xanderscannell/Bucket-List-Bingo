@@ -1,0 +1,31 @@
+.mark {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    pointer-events: none;
+    /* Pencil only catches the high points of the paper */
+    mask-image: var(--tooth);
+    mask-size: var(--tooth-size);
+}
+
+.mark-firm {
+    mask-image: var(--tooth-firm);
+}
+
+.mark path {
+    opacity: 0;
+    transition: opacity 0s linear var(--rub);
+}
+
+.mark-drawn path {
+    opacity: var(--opacity);
+    transition-delay: var(--draw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mark path {
+        transition-delay: 0s;
+    }
+}
