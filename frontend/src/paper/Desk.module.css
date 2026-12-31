@@ -9,9 +9,14 @@
     max-width: 780px;
     margin: 0 auto;
     padding: clamp(14px, 4vw, 44px) clamp(8px, 4vw, 44px);
-    overflow: hidden;
+    overflow: clip; /* hidden would let scrollIntoView move the sheet's contents */
     background: var(--paper);
     box-shadow: var(--paper-shadow);
+}
+
+/* Room to scroll the last row above a phone's keyboard */
+@media (pointer: coarse) {
+    .desk:has([data-writing]) { padding-bottom: 50vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

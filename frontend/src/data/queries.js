@@ -21,20 +21,32 @@ export const useSession = () => useQuery({ queryKey: sessionKey, queryFn: api.ge
 
 export const useUser = (userId) => useQuery({ queryKey: ['user', userId], queryFn: () => api.getUser(userId) });
 
+async function getCardOrNull(userId, year) {
+    try {
+        return await api.getCard(userId, year);
+    } catch (error) {
+        if (error.status === 404) return null;
+        throw error;
+    }
+}
+
+// The card, or null if this player has none for the year
 export const useCard = (userId, year) => useQuery({
     queryKey: cardKey(userId, year),
-    queryFn: () => api.getCard(userId, year),
+    queryFn: () => getCardOrNull(userId, year),
     refetchInterval: CHECK_AGAIN
 });
 
-// Puts a card the server returned on screen
+// Puts a card the server returned on screen. Returns whether it is a new one.
 export function useShowCard() {
     const client = useQueryClient();
     return async (card) => {
         const queryKey = cardKey(card.userId, card.year);
         // A check that started before the change would bring the old card back
         await client.cancelQueries({ queryKey });
+        const isNew = !client.getQueryData(queryKey);
         client.setQueryData(queryKey, card);
+        return isNew;
     };
 }
 
@@ -47,11 +59,6 @@ export function useSignIn() {
             client.setQueryData(sessionKey, session);
         }
     });
-}
-
-export function useShuffle(userId, year) {
-    const showCard = useShowCard();
-    return useMutation({ mutationFn: () => api.shuffleCard(userId, year, {}), onSuccess: showCard });
 }
 
 // Changes your pencil at once, and puts the old one back if saving fails

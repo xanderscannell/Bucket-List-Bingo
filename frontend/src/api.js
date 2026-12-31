@@ -1,5 +1,6 @@
-async function request(endpoint, method = 'GET', body) {
+async function request(endpoint, method = 'GET', body, options) {
     const response = await fetch(`/api${endpoint}`, {
+        ...options,
         method,
         headers: { 'Content-Type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body)
@@ -36,7 +37,9 @@ export const deleteUser = (userId) => request(`/users/${userId}`, 'DELETE');
 
 export const getCards = (year) => request(`/cards?year=${year}`);
 export const getCard = (userId, year) => request(cardPath(userId, year));
-export const saveCard = (userId, year, items) => request(cardPath(userId, year), 'PUT', { items });
+// keepalive lets it finish when the page is closed
+export const saveCard = (userId, year, items) =>
+    request(cardPath(userId, year), 'PUT', { items }, { keepalive: true });
 export const deleteCard = (userId, year) => request(cardPath(userId, year), 'DELETE');
 
 // options: items is the shuffled order, if already chosen; again allows a second shuffle

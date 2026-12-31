@@ -23,6 +23,12 @@
     touch-action: manipulation;
 }
 
+.cut .square:not(.free) .text { visibility: hidden; }
+/* The table shows through where the card was, but the middle stays put */
+.cut .free { outline: 2px solid var(--graphite); outline-offset: -1px; }
+
+.square { scroll-margin: 90px 0 210px; }
+.writing { background: #fff; box-shadow: inset 0 0 0 3px var(--pencil); }
 .square:disabled, .free { color: inherit; cursor: default; }
 .square:focus-visible { outline-offset: -5px; z-index: 1; }
 .square > :global(.mark) { color: var(--pencil); }
@@ -40,7 +46,7 @@
     paint-order: stroke fill;
     text-wrap: balance;
     hyphens: auto;
-    hyphenate-limit-chars: 10 4 4;
+    hyphenate-limit-chars: 8 3 3;
     overflow-wrap: anywhere;
     /* An item can be 200 characters. The slip shows all of it. */
     display: -webkit-box;

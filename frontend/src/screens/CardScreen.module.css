@@ -19,5 +19,4 @@
 
 .years { display: flex; gap: 16px; }
 .years a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.before { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 0 6px 22px; }
-.before > p { flex: 1 1 16rem; }
+.waiting { margin: 0 6px 22px; }

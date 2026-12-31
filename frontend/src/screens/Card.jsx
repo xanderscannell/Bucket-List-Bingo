@@ -9,19 +9,22 @@ export const SCRIBBLE_TIME = 660;
 const RING_TIME = 750;
 const ALL_LINES = completedLines(Array.from({ length: ITEM_COUNT }, (_, i) => i));
 
-const Square = memo(function Square({ index, seed, height, text, done, canOpen, onOpen }) {
+const Square = memo(function Square({ index, seed, height, text, done, making, isWriting, canOpen, onOpen }) {
     const strokes = useMemo(() => scribble(seed, 100, height), [seed, height]);
     return (
         <button
             type="button"
-            className={styles.square}
+            className={`${styles.square} ${isWriting ? styles.writing : ''}`}
             data-square={index}
             disabled={!canOpen}
+            // Moving the writing slip here must not close a phone's keyboard
+            onMouseDown={making ? event => event.preventDefault() : undefined}
             onClick={() => onOpen(index)}
         >
             <Mark strokes={strokes} width={100} height={height} drawn={done} duration={SCRIBBLE_TIME} />
             <span className={styles.text}>{text}</span>
             {done && <span className="visually-hidden">, done</span>}
+            {!text && <span className="visually-hidden">Empty square {index + 1}</span>}
         </button>
     );
 });
@@ -37,7 +40,8 @@ function FreeSquare({ seed, height, drawn }) {
 }
 
 // The 5x5 card. Without `card` it is only the ruled grid, for while it loads.
-export default function Card({ seed, card, canOpen, onOpen }) {
+// `making` is while it is being written, `writing` the square that is, and `isCut` while its squares are in pieces.
+export default function Card({ seed, card, making = false, writing = null, isCut = false, canOpen, onOpen }) {
     // Taller squares on phones, where words need the lines
     const height = useMedia('(max-width: 640px)') ? 136 : 100;
     const gridStrokes = useMemo(() => grid(`${seed}-grid`, 5, 5, 100, height), [seed, height]);
@@ -53,7 +57,7 @@ export default function Card({ seed, card, canOpen, onOpen }) {
     const ringed = new Set(completedLines(marked).map(line => line.join('-')));
 
     return (
-        <div className={styles.card} style={{ aspectRatio: `500 / ${height * 5}` }}>
+        <div className={`${styles.card} ${isCut ? styles.cut : ''}`} style={{ aspectRatio: `500 / ${height * 5}` }}>
             {card && (
                 <div className={styles.squares}>
                     {POSITIONS.map(position => {
@@ -70,6 +74,8 @@ export default function Card({ seed, card, canOpen, onOpen }) {
                                 height={height}
                                 text={card.items[index]}
                                 done={done}
+                                making={making}
+                                isWriting={writing === index}
                                 canOpen={canOpen(done)}
                                 onOpen={onOpen}
                             />
@@ -77,7 +83,7 @@ export default function Card({ seed, card, canOpen, onOpen }) {
                     })}
                 </div>
             )}
-            <Mark firm strokes={gridStrokes} width={500} height={height * 5} />
+            <Mark firm strokes={gridStrokes} width={500} height={height * 5} drawn={!isCut} />
             {card && rings.map(({ key, strokes }) => (
                 <Mark
                     key={key}

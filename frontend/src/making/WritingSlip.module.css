@@ -1,0 +1,42 @@
+.slip {
+    --width: min(290px, 100%);
+    --middle: calc((var(--column) + 0.5) * 20%);
+    position: absolute;
+    z-index: 3;
+    left: clamp(0%, calc(var(--middle) - var(--width) / 2), calc(100% - var(--width)));
+    top: calc((var(--row) + 1) * 20% + 5px);
+    width: var(--width);
+    padding: 12px 14px 10px;
+    background: #fdfefc;
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.25), 0 18px 34px -10px rgb(0 0 0 / 0.5);
+    animation: pick-up 220ms var(--lift);
+    transition: left 260ms var(--settle), top 260ms var(--settle);
+}
+
+@keyframes pick-up {
+    from { opacity: 0; transform: translateY(-20px) scale(0.8); }
+}
+
+.field {
+    --line: 1.85rem;
+    display: block;
+    width: 100%;
+    min-height: calc(var(--line) * 3);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    resize: none;
+    field-sizing: content;
+    background: repeating-linear-gradient(transparent 0 calc(var(--line) - 2px), var(--rule) 0 var(--line)) local;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: var(--line);
+    font-variation-settings: var(--voice-people);
+    outline: none;
+}
+
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .slip { animation: none; transition: none; }
+}

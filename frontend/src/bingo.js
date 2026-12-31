@@ -5,6 +5,7 @@ export const FREE_POSITION = 12;
 export const POSITIONS = Array.from({ length: 25 }, (_, i) => i);
 
 export const toItemIndex = (position) => (position < FREE_POSITION ? position : position - 1);
+export const toPosition = (itemIndex) => (itemIndex < FREE_POSITION ? itemIndex : itemIndex + 1);
 
 const FIVE = [0, 1, 2, 3, 4];
 const LINES = [

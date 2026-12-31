@@ -1,32 +1,17 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router';
 import { ITEM_COUNT } from '../bingo.js';
-import { useCard, useChangePencil, useShuffle, useUser } from '../data/queries.js';
+import { useCard, useChangePencil, useUser } from '../data/queries.js';
+import Maker from '../making/Maker.jsx';
+import { useDraft } from '../making/useDraft.js';
 import Desk from '../paper/Desk.jsx';
 import Button from '../ui/Button.jsx';
-import Card from './Card.jsx';
+import { creatableYears } from '../years.js';
 import styles from './CardScreen.module.css';
 import Message from './Message.jsx';
 import PencilPicker from './PencilPicker.jsx';
 import SquareSlip from './SquareSlip.jsx';
 import Tally from './Tally.jsx';
-
-// What to do before the card is in play
-function Before({ card, canEdit }) {
-    const shuffle = useShuffle(card.userId, card.year);
-    if (card.draft) {
-        const missing = card.items.filter(item => !item).length;
-        return <p>{missing} of {ITEM_COUNT} squares still to write.</p>;
-    }
-    if (!canEdit) return <p>Not shuffled yet.</p>;
-    return (
-        <div className={styles.before}>
-            <p>Shuffle to start. You only get one go, so check your squares first.</p>
-            <Button kind="pencil" disabled={shuffle.isPending} onClick={() => shuffle.mutate()}>Shuffle</Button>
-            {shuffle.isError && <p role="alert">That didn’t work. Check your connection, then try again.</p>}
-        </div>
-    );
-}
 
 // How many letters wide the title counts as. Its longest word has to fit on a line.
 function titleWidth(title) {
@@ -34,19 +19,23 @@ function titleWidth(title) {
     return Math.max(10, Math.min(title.length, 15), longestWord);
 }
 
-function OtherYears({ user, year }) {
+function OtherYears({ user, year, canEdit }) {
     const others = user?.years.filter(other => other !== year) ?? [];
-    if (others.length === 0) return null;
+    const startable = user && canEdit
+        ? creatableYears().filter(other => other !== year && !user.years.includes(other))
+        : [];
+    if (others.length + startable.length === 0) return null;
     return (
         <nav className={styles.years} aria-label="Other years">
             {others.map(other => <Link key={other} to={`/cards/${user.id}/${other}`}>{other}</Link>)}
+            {startable.map(other => <Link key={other} to={`/cards/${user.id}/${other}`}>Start {other}</Link>)}
         </nav>
     );
 }
 
 function CardSheet({ userId, year }) {
     const { user: me, isAdmin } = useOutletContext();
-    const { data: card, error, refetch } = useCard(userId, year);
+    const { data: saved, error, refetch } = useCard(userId, year);
     const { data: user } = useUser(userId);
     const changePencil = useChangePencil(userId);
     const navigate = useNavigate();
@@ -55,6 +44,14 @@ function CardSheet({ userId, year }) {
 
     const isMine = userId === me.id;
     const canEdit = isMine || isAdmin;
+    const draft = useDraft(userId, year);
+    // A blank card, if one can be started here
+    const blank = useMemo(() => (
+        { userId, year, items: Array(ITEM_COUNT).fill(''), randomized: false, markedCells: [], cellDetails: {} }
+    ), [userId, year]);
+    const isMissing = saved === null;
+    const started = saved ?? (isMissing && canEdit && creatableYears().includes(year) ? blank : undefined);
+    const card = started && draft.edited ? { ...started, items: draft.edited } : started;
     const canOpen = (done) => card.randomized && (canEdit || done);
 
     // The open square is in the address, so that Back closes it
@@ -70,15 +67,15 @@ function CardSheet({ userId, year }) {
     const color = card?.color ?? user?.color ?? (isMine ? me.color : undefined);
     const name = card?.userName ?? user?.name ?? (isMine ? me.name : null);
 
+    if (isMissing && !card) {
+        return (
+            <Message color={color} title={`No ${year} card`}>
+                <p>{isMine ? 'You don’t' : `${name ?? 'This player'} doesn’t`} have a card for this year.</p>
+                <OtherYears user={user} year={year} canEdit={canEdit} />
+            </Message>
+        );
+    }
     if (error && !card) {
-        if (error.status === 404) {
-            return (
-                <Message color={color} title={`No ${year} card`}>
-                    <p>{isMine ? 'You haven’t' : `${name ?? 'This player'} hasn’t`} made one yet.</p>
-                    <OtherYears user={user} year={year} />
-                </Message>
-            );
-        }
         return (
             <Message color={color} title="Can’t load this card">
                 <p>Check your connection, then try again.</p>
@@ -88,17 +85,26 @@ function CardSheet({ userId, year }) {
     }
 
     const seed = `${userId}-${year}`;
+    const isMade = !card || card.randomized;
+    const count = isMade ? card?.markedCells.length ?? 0 : card.items.filter(item => item.trim()).length;
     const title = name ? `${name}’s ${year}` : String(year);
     return (
         <Desk color={color}>
             <title>{title}</title>
             <header className={styles.header}>
                 <h1 style={{ '--letters': titleWidth(title) }}>{title}</h1>
-                <Tally seed={seed} count={card?.markedCells.length ?? 0} />
-                <OtherYears user={user} year={year} />
+                <Tally seed={seed} count={count} {...(!isMade && { what: 'written', delay: 0 })} />
+                <OtherYears user={user} year={year} canEdit={canEdit} />
             </header>
-            {card && !card.randomized && <Before card={card} canEdit={canEdit} />}
-            <Card seed={seed} card={card} canOpen={canOpen} onOpen={openSquare} />
+            {!isMade && !canEdit && <p className={styles.waiting}>{name} is still making this card.</p>}
+            <Maker
+                seed={seed}
+                card={card}
+                draft={draft}
+                canMake={canEdit}
+                canOpen={canOpen}
+                onOpen={openSquare}
+            />
             {isMine && (
                 <PencilPicker value={color} onChange={next => changePencil.mutate({ color: next, before: color })} />
             )}

@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: steps 1 to 4 are done on the `redesign` branch. Next is making a card (step 5). Written 2026-12-31.
+Status: steps 1 to 5 are done on the `redesign` branch. Next is Everyone (step 6). Written 2026-12-31.
 
 ## The idea
 
@@ -150,8 +150,9 @@ If people will be filling in 2027 cards this week, do the years part of step 2 f
 What differs from the plan so far:
 
 - The old views were removed in step 3 instead of step 8. `master` still has them, for reference.
-- Motion isn't installed yet. The slip that lifts off a square is a plain browser animation; the shuffle or the Everyone screen will probably need Motion.
-- Shuffling works but has no show yet. That belongs to step 5.
+- Motion isn't installed. Browser animations covered the slip and the shuffle, and the pile is a small simulation of our own in `making/pile.js`.
+- The shuffle is in the player's hands: scissors cut the card up, they stir the face-down pile with a finger, and lay the squares out. Nothing is final until then. The server picks the order, so stirring is for fun and can't be used to cheat.
+- Making a card lives in its own folder, `making/`.
 - Everyone (step 6) also has to cover what Players does today: inviting and deleting players, getting links, adding a device, and signing out.
 
 Steps 3 to 8 stay on a `redesign` branch, because a push to `master` deploys. Steps 4 to 6 are the smallest version worth releasing.
