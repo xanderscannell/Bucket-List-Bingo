@@ -81,10 +81,15 @@ export default function App() {
     }
 
     // Create a user and make them current. Returns whether it worked.
-    async function createUser(bingoData, progress) {
+    // markedCells is for an imported card that was already in use.
+    async function createUser(bingoData, markedCells) {
         try {
             const { user } = await api.createUser(bingoData);
-            if (progress) await api.updateProgress(user.id, bingoData.year, progress);
+            if (markedCells) {
+                // Sending the order it already has unlocks the card without shuffling it
+                await api.shuffleCard(user.id, bingoData.year, { items: bingoData.items });
+                for (const index of markedCells) await api.saveSquare(user.id, bingoData.year, index, {});
+            }
             await selectUser(user, bingoData.year);
             return true;
         } catch (error) {
@@ -215,7 +220,7 @@ export default function App() {
                 return;
             }
         }
-        await bingo.shuffleCard();
+        await bingo.shuffleCard(devMode);
     }
 
     async function resetProgress() {
@@ -296,10 +301,7 @@ export default function App() {
             const { user, bingoData, progress, randomized } = JSON.parse(text);
             if (!user || !bingoData) throw new Error('this is not an exported bingo card');
 
-            const created = await createUser(bingoData, {
-                markedCells: progress || [],
-                randomized: randomized || false
-            });
+            const created = await createUser(bingoData, randomized ? progress || [] : null);
             if (created) alert('Data imported successfully! 📥');
         } catch (error) {
             alert('Error importing data: ' + error.message);

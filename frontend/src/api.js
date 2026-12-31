@@ -23,12 +23,13 @@ export const getCard = (userId, year) => request(cardPath(userId, year));
 export const saveCard = (userId, year, items) => request(cardPath(userId, year), 'PUT', { items });
 export const deleteCard = (userId, year) => request(cardPath(userId, year), 'DELETE');
 
-export const updateProgress = (userId, year, progress) => request(`${cardPath(userId, year)}/progress`, 'PUT', progress);
+// options: items is the shuffled order, if already chosen; again allows a second shuffle
+export const shuffleCard = (userId, year, options) => request(`${cardPath(userId, year)}/shuffle`, 'POST', options);
 export const resetProgress = (userId, year) => request(`${cardPath(userId, year)}/reset`, 'POST');
 
-export const updateSquareDetails = (userId, year, itemIndex, details) =>
+export const saveSquare = (userId, year, itemIndex, details) =>
     request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'PUT', details);
-export const deleteSquareDetails = (userId, year, itemIndex) =>
+export const unmarkSquare = (userId, year, itemIndex) =>
     request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'DELETE');
 
 export const getActivityFeed = () => request('/activity/feed');

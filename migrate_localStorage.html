@@ -244,16 +244,18 @@
 
                     // Update progress if exists
                     if (data.progress.length > 0 || data.randomized) {
-                        await fetch(`${apiUrl}/api/users/${newUserId}/cards/${data.bingoData.year}/progress`, {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                markedCells: data.progress,
-                                randomized: data.randomized
-                            })
-                        });
+                        const cardUrl = `${apiUrl}/api/users/${newUserId}/cards/${data.bingoData.year}`;
+                        const send = async (path, method, body) => {
+                            const response = await fetch(cardUrl + path, {
+                                method,
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(body)
+                            });
+                            if (!response.ok) throw new Error(`Failed to save progress: ${response.statusText}`);
+                        };
+                        // Keeps the order the card already has
+                        await send('/shuffle', 'POST', { items: data.bingoData.items });
+                        for (const index of data.progress) await send(`/squares/${index}`, 'PUT', {});
                     }
 
                     successCount++;

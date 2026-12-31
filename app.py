@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 from flask_cors import CORS
 from models import db, User, BingoData, Photo, Progress
 from config import Config
@@ -6,6 +6,7 @@ from migrations import prepare_database
 from photos import delete_photos, photo_routes, save_photos
 import json
 import os
+import random
 import uuid
 from datetime import datetime, timezone
 
@@ -70,6 +71,19 @@ CARD_URL = '/api/users/<user_id>/cards/<int:year>'
 def get_progress_or_404(user_id, year):
     return Progress.query.filter_by(user_id=user_id, year=year).first_or_404()
 
+def lock_progress_or_404(user_id, year):
+    """Get a card's progress to change it, holding off other writers until the commit.
+
+    Two requests that both read the JSON, change it and write it back would
+    lose one of the changes. An UPDATE makes SQLite lock the database, so what
+    is read after it can't be out of date. It must be the first query of the request.
+    """
+    db.session.execute(db.update(Progress).filter_by(user_id=user_id, year=year).values(year=year))
+    return get_progress_or_404(user_id, year)
+
+def clear_progress(progress):
+    progress.marked_cells = json.dumps([])
+
 def add_card(user, year, items):
     """Give a user a new card. The caller commits."""
     card = BingoData(user=user, year=year, items=json.dumps(items), user_name=user.name)
@@ -107,31 +121,48 @@ def delete_card(user_id, year):
     db.session.commit()
     return '', 204
 
-@app.route(CARD_URL + '/progress', methods=['PUT'])
-def update_progress(user_id, year):
-    """Set which squares are marked, and whether the card was shuffled"""
-    data = request.json
-    progress = get_progress_or_404(user_id, year)
-    if 'markedCells' in data:
-        progress.marked_cells = json.dumps(data['markedCells'])
-    if 'randomized' in data:
-        progress.randomized = data['randomized']
+@app.route(CARD_URL + '/shuffle', methods=['POST'])
+def shuffle_card(user_id, year):
+    """Shuffle the items and unlock the card for marking. A card can be shuffled once.
+
+    A client that has animated its own shuffle can send the resulting `items`.
+    `again` allows another shuffle, which clears the progress.
+    """
+    data = request.get_json(silent=True) or {}
+    progress = lock_progress_or_404(user_id, year)
+    if progress.randomized and not data.get('again'):
+        abort(409, 'This card has already been shuffled')
+
+    items = json.loads(progress.card.items)
+    shuffled = data.get('items') or random.sample(items, len(items))
+    if sorted(shuffled) != sorted(items):
+        abort(400, 'items must be the items of this card in another order')
+
+    progress.card.items = json.dumps(shuffled)
+    progress.randomized = True
+    clear_progress(progress)
     db.session.commit()
     return jsonify(progress.to_dict())
 
 @app.route(CARD_URL + '/reset', methods=['POST'])
 def reset_progress(user_id, year):
     """Unmark every square"""
-    progress = get_progress_or_404(user_id, year)
-    progress.marked_cells = json.dumps([])
+    progress = lock_progress_or_404(user_id, year)
+    clear_progress(progress)
     db.session.commit()
     return jsonify(progress.to_dict())
 
 @app.route(CARD_URL + '/squares/<int:index>', methods=['PUT'])
-def update_square_details(user_id, year, index):
-    """Set the date, photos and notes of one square"""
+def save_square(user_id, year, index):
+    """Complete a square, or edit one that is complete: its date, notes and photos.
+
+    `index` is the item's place in `items` (0-23), not its place on the grid.
+    """
     data = request.json
-    progress = get_progress_or_404(user_id, year)
+    progress = lock_progress_or_404(user_id, year)
+    if not progress.randomized:
+        abort(409, 'Shuffle this card before completing squares')
+
     details = json.loads(progress.cell_details or '{}')
     current = details.get(str(index), {}).get('photos', [])
     details[str(index)] = {
@@ -140,16 +171,18 @@ def update_square_details(user_id, year, index):
         'notes': data.get('notes', '')
     }
     progress.cell_details = json.dumps(details)
+    progress.marked_cells = json.dumps(sorted({*json.loads(progress.marked_cells or '[]'), index}))
     db.session.commit()
     return jsonify(progress.to_dict())
 
 @app.route(CARD_URL + '/squares/<int:index>', methods=['DELETE'])
-def delete_square_details(user_id, year, index):
-    """Delete the date, photos and notes of one square"""
-    progress = get_progress_or_404(user_id, year)
+def unmark_square(user_id, year, index):
+    """Unmark a square and delete its date, notes and photos"""
+    progress = lock_progress_or_404(user_id, year)
     details = json.loads(progress.cell_details or '{}')
     delete_photos(details.pop(str(index), {}).get('photos', []))
     progress.cell_details = json.dumps(details)
+    progress.marked_cells = json.dumps([i for i in json.loads(progress.marked_cells or '[]') if i != index])
     db.session.commit()
     return jsonify(progress.to_dict())
 

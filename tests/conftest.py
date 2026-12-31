@@ -31,9 +31,11 @@ def client():
 
 @pytest.fixture
 def sam(client):
-    """A player with a 2026 card. Returns the URL of the player."""
+    """A player with a shuffled 2026 card, still in the order of ITEMS. Returns the URL of the player."""
     response = client.post('/api/users', json={'userName': 'Sam', 'year': 2026, 'items': ITEMS})
-    return f"/api/users/{response.json['user']['id']}"
+    url = f"/api/users/{response.json['user']['id']}"
+    client.post(f'{url}/cards/2026/shuffle', json={'items': ITEMS})
+    return url
 
 
 def data_url(width=1200, height=900, color='red', format='JPEG'):

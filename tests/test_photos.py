@@ -76,6 +76,7 @@ def test_a_photo_cannot_be_put_on_a_second_square(client, sam):
 
 def test_photos_go_with_their_square_card_or_player(client, sam):
     client.put(f'{sam}/cards/2027', json={'items': ITEMS})
+    client.post(f'{sam}/cards/2027/shuffle')
     save(client, sam, [data_url()], square=1)
     save(client, sam, [data_url()], square=2)
     save(client, sam, [data_url()], year=2027)

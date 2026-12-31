@@ -64,23 +64,15 @@ export function useBingoCard() {
     }
 
     async function completeItem(itemIndex, details) {
-        const { userId, year, progress } = card;
-        const before = progress.markedCells;
-        const markedCells = before.includes(itemIndex) ? before : [...before, itemIndex].sort((a, b) => a - b);
-
-        await api.updateSquareDetails(userId, year, itemIndex, details);
-        showSaved(await api.updateProgress(userId, year, { markedCells }));
+        const saved = await api.saveSquare(card.userId, card.year, itemIndex, details);
+        showSaved(saved);
 
         setPulsing(itemIndex);
-        if (countBingos(markedCells) > countBingos(before)) launchConfetti();
+        if (countBingos(saved.markedCells) > countBingos(card.progress.markedCells)) launchConfetti();
     }
 
     async function unmarkItem(itemIndex) {
-        const { userId, year, progress } = card;
-        const markedCells = progress.markedCells.filter(index => index !== itemIndex);
-
-        await api.deleteSquareDetails(userId, year, itemIndex);
-        showSaved(await api.updateProgress(userId, year, { markedCells }));
+        showSaved(await api.unmarkSquare(card.userId, card.year, itemIndex));
     }
 
     async function resetProgress() {
@@ -120,8 +112,9 @@ export function useBingoCard() {
         return next;
     }
 
-    // Shuffle with an animation. This uses up the card's one randomization.
-    async function shuffleCard() {
+    // Shuffle with an animation. This uses up the card's one randomization,
+    // unless `again` is set, for developer mode.
+    async function shuffleCard(again = false) {
         if (isShuffling.current) return;
         const { userId, year } = card;
         const key = cardKey(userId, year);
@@ -137,9 +130,7 @@ export function useBingoCard() {
                 items = await animateSwap(key, items, a, b, 1 + (swap / SWAP_COUNT) * 4);
             }
 
-            await api.saveCard(userId, year, items);
-            await api.resetProgress(userId, year);
-            showSaved(await api.updateProgress(userId, year, { randomized: true }));
+            showSaved(await api.shuffleCard(userId, year, { items, again }));
         } catch (error) {
             console.error('Error randomizing card:', error);
             alert('Failed to randomize the card. Please try again.');
@@ -152,14 +143,7 @@ export function useBingoCard() {
 
     // Shuffle without the animation, for developer mode
     async function shuffleInstantly() {
-        const { userId, year } = card;
-        let { items } = await api.getCard(userId, year);
-        for (let i = items.length - 1; i > 0; i--) {
-            items = swapped(items, i, Math.floor(Math.random() * (i + 1)));
-        }
-
-        await api.saveCard(userId, year, items);
-        showSaved(await api.resetProgress(userId, year));
+        showSaved(await api.shuffleCard(card.userId, card.year, { again: true }));
     }
 
     return {
