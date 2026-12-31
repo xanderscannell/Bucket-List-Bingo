@@ -120,12 +120,13 @@ export function scratch(seed, w, h, words = []) {
 }
 
 // Rings everything between two points, overlapping where the ends meet, and
-// lifts the pencil at words in its way
-export function ring(seed, from, to, radius, words = []) {
+// lifts the pencil at words in its way. It passes the points by `radius` at the
+// sides, and by `end` at the ends.
+export function ring(seed, from, to, radius, end, words = []) {
     const random = seededRandom(seed);
     const { between } = random;
     const angle = Math.atan2(to[1] - from[1], to[0] - from[0]);
-    const half = Math.hypot(to[0] - from[0], to[1] - from[1]) / 2 + Math.min(radius, 50);
+    const half = Math.hypot(to[0] - from[0], to[1] - from[1]) / 2 + end;
     const centre = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
     const steps = 44;
     const turns = between(1.08, 1.16);
@@ -149,41 +150,11 @@ export function ring(seed, from, to, radius, words = []) {
     return points.slice(1).flatMap((to, i) => {
         const t = i / steps;
         const pressure = Math.min(1, 0.45 + t * 5, 0.35 + (1 - t) * 6);
-        return goAround(points[i], to, words, 2, random).map(([a, b]) => stroke(a, b, 0, 6 * pressure));
-    });
-}
-
-// Rings squares that only touch at their corners, in one line: weaving down
-// through the corners and back up the other side, like the links of a chain. It
-// keeps to the edges of the squares, so it doesn't cross any words. `centres` are
-// their middles, from one end to the other.
-export function chain(seed, centres, w, h) {
-    const { between } = seededRandom(seed);
-    const lean = Math.sign(centres[1][0] - centres[0][0]); // 1 runs down to the right
-    const full = (n) => Math.sign(n) * Math.abs(n) ** 0.4;
-    const steps = 9;
-    const points = [];
-
-    // Half way round one square: from its first corner to its last, or back
-    function half([cx, cy], side, isBack) {
-        const wobble = between(-1.5, 1.5);
-        for (let i = 0; i <= steps; i++) {
-            const t = isBack ? 1 - i / steps : i / steps;
-            const angle = (-0.75 + (side > 0 ? t : -t)) * Math.PI;
-            points.push([
-                cx + lean * full(Math.cos(angle)) * (w / 2 - 1 + wobble) + between(-0.6, 0.6),
-                cy + full(Math.sin(angle)) * (h / 2 - 1 + wobble) + between(-0.6, 0.6)
-            ]);
-        }
-    }
-    centres.forEach((centre, i) => half(centre, i % 2 ? -1 : 1, false));
-    centres.toReversed().forEach((centre, i) => half(centre, (centres.length - 1 - i) % 2 ? 1 : -1, true));
-    half(centres[0], 1, false); // over the start again, a little way
-    points.length -= Math.round(steps / 2);
-
-    return points.slice(1).map((to, i) => {
-        const t = i / points.length;
-        return stroke(points[i], to, 0, 6 * Math.min(1, 0.45 + t * 5, 0.35 + (1 - t) * 6));
+        const parts = goAround(points[i], to, words, 2, random);
+        const isWhole = parts.length === 1 && parts[0][0] === points[i];
+        // A short bit left between two words looks like a slip of the pencil
+        return parts.filter(([a, b]) => isWhole || Math.hypot(b[0] - a[0], b[1] - a[1]) > 9)
+            .map(([a, b]) => stroke(a, b, 0, 6 * pressure));
     });
 }
 

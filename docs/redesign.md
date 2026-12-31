@@ -75,7 +75,7 @@ Where the energy goes:
 | Moment | How often | Motion |
 | --- | --- | --- |
 | Shuffle a new card | Once a year | Full show: the card is cut into squares, tossed, and laid back down |
-| Bingo | Up to 12 a year | The pencil rings all five squares in one loop. A diagonal is ringed like a chain, one link for each square, woven through the corners. A strike-through would cover the words |
+| Bingo | Up to 12 a year | The pencil rings all five squares in one loop. It breaks off at words in its way, which happens on diagonals. A strike-through would cover the words |
 | Finish an item | Up to 24 a year | The square scribbles in |
 | Switch cards, open a square | Daily | Quick paper move, under 300ms |
 | Navigate, type, scroll | Constantly | None |

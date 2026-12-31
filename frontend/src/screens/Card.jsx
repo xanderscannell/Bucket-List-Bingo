@@ -2,7 +2,7 @@ import { memo, useMemo, useRef } from 'react';
 import { completedLines, FREE_POSITION, ITEM_COUNT, POSITIONS, toItemIndex, toPosition } from '../bingo.js';
 import Mark from '../ink/Mark.jsx';
 import { INK, inkClass } from '../inks.js';
-import { chain, grid, ring, scratch, scribble } from '../ink/marks.js';
+import { grid, ring, scratch, scribble } from '../ink/marks.js';
 import { useRedraw } from '../ink/useRedraw.js';
 import { useIsScratch } from '../theme.js';
 import { useMedia } from '../useMedia.js';
@@ -72,12 +72,9 @@ export default function Card({ seed, card, making = false, writing = null, isCut
         return ALL_LINES.map(line => {
             const key = line.join('-');
             const [from, to] = [centre(line[0]), centre(line[4])];
-            const isDiagonal = from[0] !== to[0] && from[1] !== to[1];
             const radius = from[1] === to[1] ? height / 2 - 1 : 47;
-            const strokes = isDiagonal
-                ? chain(`${seed}-${key}`, line.map(centre), 100, height)
-                : ring(`${seed}-${key}`, from, to, radius, all);
-            return { key, strokes };
+            const end = from[0] === to[0] ? height / 2 - 2 : 50;
+            return { key, strokes: ring(`${seed}-${key}`, from, to, radius, end, all) };
         });
     }, [seed, height, words]);
     const marked = card?.markedCells ?? [];
