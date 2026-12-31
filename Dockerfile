@@ -26,9 +26,11 @@ USER app
 
 EXPOSE 5000
 
-HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=5s --start-period=80s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=4)"]
 
+# The long timeout and start period leave time for migrations.py, which runs
+# before the app answers. deploy.sh gives up after 90 seconds.
 # One worker with threads: SQLite allows a single writer, and app.py creates
 # tables at import, which several workers would race to do on a new database.
-CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "8", "--access-logfile", "-"]
+CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "8", "--timeout", "120", "--access-logfile", "-"]
