@@ -6,13 +6,27 @@ async function request(endpoint, method = 'GET', body) {
     });
 
     if (!response.ok) {
-        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+        // This device was signed out. The page that loads says so.
+        if (response.status === 401) location.reload();
+        const error = new Error(`API Error: ${response.status} ${response.statusText}`);
+        error.status = response.status;
+        throw error;
     }
 
     return response.status === 204 ? null : response.json();
 }
 
 const cardPath = (userId, year) => `/users/${userId}/cards/${year}`;
+
+export const getSession = () => request('/session');
+export const previewLink = (token) => request('/session/preview', 'POST', { token });
+export const signIn = (token) => request('/session', 'POST', { token });
+export const signOut = () => request('/session', 'DELETE');
+
+// Replaces a user's personal link and signs out their devices. For admins.
+export const replaceLink = (userId) => request(`/users/${userId}/link`, 'POST');
+// A link that works for an hour, to sign in on one more device
+export const createDeviceLink = (userId) => request(`/users/${userId}/device-link`, 'POST');
 
 export const getUsers = () => request('/users');
 export const getUser = (userId) => request(`/users/${userId}`);

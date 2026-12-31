@@ -15,18 +15,27 @@ sys.path.insert(0, str(ROOT))
 _folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ['DATABASE_URL'] = f'sqlite:///{Path(_folder.name).as_posix()}/test.db'
 
+import auth  # noqa: E402
 from app import app  # noqa: E402
-from models import db  # noqa: E402
+from models import User, db  # noqa: E402
 
 ITEMS = [f'Item {i}' for i in range(24)]
 
 
 @pytest.fixture
-def client():
+def visitor():
+    """A device that isn't signed in, and an empty database"""
     with app.app_context():
         db.drop_all()
         db.create_all()
     return app.test_client()
+
+
+@pytest.fixture
+def client(visitor, monkeypatch):
+    """A device signed in as an admin who isn't one of the players, for tests that aren't about signing in"""
+    monkeypatch.setattr(auth, 'signed_in_user', lambda: User(id='admin', name='Admin', is_admin=True))
+    return visitor
 
 
 @pytest.fixture

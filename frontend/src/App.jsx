@@ -16,14 +16,15 @@ import CreatorView from './views/CreatorView.jsx';
 import OverviewView from './views/OverviewView.jsx';
 import UsersView from './views/UsersView.jsx';
 
-const CURRENT_USER_KEY = 'currentUserId';
-
-export default function App() {
+// session says who is signed in. They can look at everyone's cards, and
+// change their own, or any card if they are an admin.
+export default function App({ session: { user: me, isAdmin } }) {
     const [isDark, toggleDarkMode] = useDarkMode();
     const [view, setView] = useState(null);
     const [currentUser, setCurrentUser] = useState(null);
     const currentUserId = currentUser?.id ?? null;
-    // The year the open form makes a card of for the current user, or null for a new user
+    const canEdit = isAdmin || currentUserId === me.id;
+    // The year the open form makes a card of
     const [newCardYear, setNewCardYear] = useState(null);
     const [devMode, setDevMode] = useState(false);
     const bingo = useBingoCard();
@@ -34,29 +35,9 @@ export default function App() {
     const [itemModal, setItemModal] = useState(null);
     const [photoViewer, setPhotoViewer] = useState(null);
 
-    // Choose the first view: the saved user's card if there is one
+    // Start on your own card, or the form if you have none
     useEffect(() => {
-        async function start() {
-            let users = [];
-            try {
-                users = await api.getUsers();
-            } catch (error) {
-                console.error('Error fetching users:', error);
-            }
-
-            const savedUserId = localStorage.getItem(CURRENT_USER_KEY);
-            const savedUser = users.find(user => user.id === savedUserId);
-            if (users.length === 0) {
-                setView('creator');
-            } else if (savedUser) {
-                await selectUser(savedUser);
-                setView('card');
-            } else {
-                localStorage.removeItem(CURRENT_USER_KEY);
-                setView('users');
-            }
-        }
-        start();
+        selectUser(me).then(() => (me.years.length > 0 ? setView('card') : openCreator()));
     }, []);
 
     // Escape closes the topmost overlay
@@ -75,12 +56,10 @@ export default function App() {
 
     async function selectUser(user, year = defaultYear(user?.years ?? [])) {
         setCurrentUser(user);
-        if (user) localStorage.setItem(CURRENT_USER_KEY, user.id);
-        else localStorage.removeItem(CURRENT_USER_KEY);
         await bingo.loadCard(user?.id, year);
     }
 
-    // Create a user and make them current. Returns whether it worked.
+    // Create a user and make them current, for developer mode. Returns whether it worked.
     // markedCells is for an imported card that was already in use.
     async function createUser(bingoData, markedCells) {
         try {
@@ -112,7 +91,7 @@ export default function App() {
         }
     }
 
-    function openCreator(year = null) {
+    function openCreator(year = creatableYears().at(-1)) {
         setNewCardYear(year);
         setView('creator');
     }
@@ -122,8 +101,7 @@ export default function App() {
         try {
             await api.deleteUser(userId);
             const remaining = await api.getUsers();
-            if (userId === currentUserId) await selectUser(remaining[0] ?? null);
-            if (remaining.length === 0) openCreator();
+            if (userId === currentUserId) await selectUser(remaining.find(user => user.id === me.id));
             return remaining;
         } catch (error) {
             console.error('Error deleting user:', error);
@@ -138,7 +116,14 @@ export default function App() {
         return (await api.getCard(userId, year)).cellDetails[itemIndex];
     }
 
-    async function openOwnItem(itemIndex) {
+    async function openItem(itemIndex) {
+        if (!canEdit) {
+            if (card.progress.markedCells.includes(itemIndex)) {
+                await openItemReadOnly(card, itemIndex, card.data.items[itemIndex]);
+            }
+            return;
+        }
+
         if (!card.progress.randomized) {
             alert('Please randomize your card first before marking items as complete!');
             return;
@@ -235,18 +220,13 @@ export default function App() {
 
     async function clearCard() {
         if (!currentUserId) return;
-        const otherYears = currentUser.years.filter(year => year !== card.year);
-        if (otherYears.length > 0) {
-            if (!confirm(`Are you sure you want to delete this ${card.year} bingo card? Your other cards will stay.`)) return;
-            try {
-                await api.deleteCard(currentUserId, card.year);
-                await selectUser(await api.getUser(currentUserId));
-            } catch (error) {
-                console.error('Error deleting card:', error);
-                alert('Failed to delete the card. Please try again.');
-            }
-        } else if (confirm('Are you sure you want to delete this bingo card? This will remove your user and all data.')) {
-            await deleteUser(currentUserId);
+        if (!confirm(`Are you sure you want to delete this ${card.year} bingo card?`)) return;
+        try {
+            await api.deleteCard(currentUserId, card.year);
+            await selectUser(await api.getUser(currentUserId));
+        } catch (error) {
+            console.error('Error deleting card:', error);
+            alert('Failed to delete the card. Please try again.');
         }
     }
 
@@ -316,12 +296,12 @@ export default function App() {
                 actions={[
                     ['Visual Randomizer', randomizeCard],
                     ['Instant Randomize', randomizeInstantly],
-                    ['Fill Random Items', fillRandomItems],
+                    isAdmin && ['Fill Random Items', fillRandomItems],
                     ['Export Data (JSON)', exportData],
-                    ['Import Data (JSON)', importData],
+                    isAdmin && ['Import Data (JSON)', importData],
                     ...extraActions,
                     ['Close Dev Mode', () => setDevMode(false)]
-                ]}
+                ].filter(Boolean)}
             />
         );
     }
@@ -345,24 +325,25 @@ export default function App() {
                 <CardView
                     active={view === 'card'}
                     bingo={bingo}
-                    onOpenItem={openOwnItem}
+                    onOpenItem={openItem}
+                    readOnly={!canEdit}
                     onRandomize={randomizeCard}
                     onReset={resetProgress}
                     onClear={clearCard}
-                    onToggleDevMode={() => setDevMode(!devMode)}
+                    onToggleDevMode={() => setDevMode(canEdit && !devMode)}
                     years={currentUser?.years ?? []}
                     onSelectYear={year => selectUser(currentUser, year)}
-                    creatableYears={currentUser ? creatableYears().filter(year => !currentUser.years.includes(year)) : []}
+                    creatableYears={currentUser && canEdit ? creatableYears().filter(year => !currentUser.years.includes(year)) : []}
                     onCreateYear={openCreator}
                 >
                     {renderDevPanel()}
                 </CardView>
                 <CreatorView
                     active={view === 'creator'}
-                    userName={newCardYear && currentUser?.name}
-                    years={newCardYear ? [newCardYear] : creatableYears()}
+                    userName={currentUser?.name}
+                    year={newCardYear}
                     onCreate={async bingoData => {
-                        const created = await (newCardYear ? createCard(bingoData) : createUser(bingoData));
+                        const created = await createCard(bingoData);
                         if (created) setView('card');
                         return created;
                     }}
@@ -374,11 +355,12 @@ export default function App() {
                         currentUserId={currentUserId}
                         onSelect={async user => { await selectUser(user); setView('card'); }}
                         onDelete={deleteUser}
-                        onCreate={() => openCreator()}
+                        me={me}
+                        isAdmin={isAdmin}
                     />
                 )}
                 {view === 'statistics' && (
-                    <OverviewView onOpenCard={setFullscreenCard} onCreate={() => openCreator()} />
+                    <OverviewView onOpenCard={setFullscreenCard} onGoToCard={() => setView('card')} />
                 )}
                 {view === 'activity' && (
                     <ActivityView onOpenItem={openItemReadOnly} onGoToCard={() => setView('card')} />

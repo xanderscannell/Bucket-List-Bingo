@@ -19,17 +19,22 @@ class User(db.Model):
     # One of COLORS. Always set, except on rows added by a release from before
     # players had a color; migrations.py fills those in.
     color = db.Column(db.String(20), nullable=True)
+    # Admins can change every card and make links. NULL is no.
+    is_admin = db.Column(db.Boolean, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
     # Relationships
     bingo_data = db.relationship('BingoData', backref='user', lazy=True, cascade='all, delete-orphan')
     progress = db.relationship('Progress', backref='user', lazy=True, cascade='all, delete-orphan')
+    links = db.relationship('Link', backref='user', lazy=True, cascade='all, delete-orphan')
+    devices = db.relationship('Device', backref='user', lazy=True, cascade='all, delete-orphan')
 
     def to_dict(self):
         return {
             'id': self.id,
             'name': self.name,
             'color': self.color,
+            'joined': bool(self.devices),
             'years': sorted(card.year for card in self.bingo_data),
             'createdAt': self.created_at.isoformat()
         }
@@ -101,3 +106,19 @@ class Photo(db.Model):
     # Before data, so that SQLite needn't read past the full photo to reach it
     thumbnail = db.Column(db.LargeBinary, nullable=True)
     data = db.Column(db.LargeBinary, nullable=False)
+
+class Link(db.Model):
+    """A personal link that signs in a device. See auth.py."""
+    __tablename__ = 'links'
+
+    token_hash = db.Column(db.String(64), primary_key=True)
+    user_id = db.Column(db.String(50), db.ForeignKey('users.id'), nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=True)  # NULL is never
+
+class Device(db.Model):
+    """A device that is signed in"""
+    __tablename__ = 'devices'
+
+    token_hash = db.Column(db.String(64), primary_key=True)
+    user_id = db.Column(db.String(50), db.ForeignKey('users.id'), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

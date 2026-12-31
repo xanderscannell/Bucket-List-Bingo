@@ -1,8 +1,8 @@
-from flask import Flask, abort, jsonify, request, send_from_directory
-from flask_cors import CORS
+from flask import Flask, abort, g, jsonify, request, send_from_directory
 from sqlalchemy.orm import contains_eager
 from werkzeug.exceptions import HTTPException
 from models import COLORS, db, next_color, User, BingoData, Photo, Progress
+from auth import auth_routes, check_access, require_admin
 from config import Config
 from migrations import prepare_database
 from photos import delete_photos, photo_routes, save_photos
@@ -16,11 +16,12 @@ from datetime import datetime, timezone
 # The built React app (run "npm run build" in frontend/ to create it)
 app = Flask(__name__, static_folder='frontend/dist', static_url_path='/static')
 app.config.from_object(Config)
-CORS(app)
 
 # Initialize database
 db.init_app(app)
 app.register_blueprint(photo_routes)
+app.register_blueprint(auth_routes)
+app.before_request(check_access)
 
 with app.app_context():
     prepare_database()
@@ -61,15 +62,19 @@ def check_color(color):
     if color not in COLORS:
         abort(400, f"color must be one of {', '.join(COLORS)}")
 
-@app.route('/api/users', methods=['POST'])
-def create_user():
-    """Create a user, with their first card if there is a year"""
-    data = json_body()
-    name = clean_name(data.get('userName'))
-    color = data.get('color') or next_color(used for (used,) in db.session.query(User.color))
+def new_user(name, color=None):
+    """Add a user. The caller commits."""
+    color = color or next_color(used for (used,) in db.session.query(User.color))
     check_color(color)
     user = User(id=f'user_{uuid.uuid4().hex}', name=name, color=color)
     db.session.add(user)
+    return user
+
+@app.route('/api/users', methods=['POST'])
+def create_user():
+    """Create a user, with their first card if there is a year. For admins."""
+    data = json_body()
+    user = new_user(clean_name(data.get('userName')), data.get('color'))
     card = None
     if 'year' in data:
         items = clean_items(data.get('items', [''] * ITEM_COUNT))
@@ -95,7 +100,10 @@ def update_user(user_id):
 
 @app.route('/api/users/<user_id>', methods=['DELETE'])
 def delete_user(user_id):
-    """Delete a user and their cards from every year"""
+    """Delete a user and their cards from every year. For admins."""
+    require_admin()
+    if user_id == g.user_id:
+        abort(400, "You can't delete yourself")
     user = db.get_or_404(User, user_id)
     Photo.query.filter_by(user_id=user_id).delete()
     db.session.delete(user)

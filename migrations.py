@@ -58,6 +58,7 @@ def _add_missing_columns(conn):
         ('progress', 'cell_details', 'TEXT'),
         ('progress', 'year', 'INTEGER'),
         ('users', 'color', 'VARCHAR(20)'),
+        ('users', 'is_admin', 'BOOLEAN'),
     ):
         if column not in _columns(conn, table):
             conn.execute(f'ALTER TABLE {table} ADD COLUMN {column} {column_type}')

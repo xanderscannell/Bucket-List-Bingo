@@ -1,17 +1,26 @@
 # API
 
-JSON in and out, under `/api`. There is no login yet ([plan](login.md)).
+JSON in and out, under `/api`.
+
+Everything needs a signed-in device, apart from `/api/health` and `/api/session`. Players see everything, and change
+only their own cards and color. Admins can change anything. See [Signing in](#signing-in).
 
 A player has at most one card per year. A card belongs to a player and a year, so its address is
 `/api/users/<user_id>/cards/<year>`.
 
 | Request | Does | Returns |
 |---|---|---|
+| `GET /api/session` | Says who is signed in | `{user, isAdmin}` |
+| `POST /api/session/preview` | Says whose link this is | `{name}` |
+| `POST /api/session` | Signs this device in with a link | `{user, isAdmin}` |
+| `DELETE /api/session` | Signs this device out | `{user, isAdmin}` |
 | `GET /api/users` | Lists the players | List of players |
-| `POST /api/users` | Creates a player, with a first card if `year` is given | 201, `{user, card}` |
+| `POST /api/users` | Creates a player, with a first card if `year` is given. Admins only | 201, `{user, card}` |
 | `GET /api/users/<user_id>` | Gets a player | Player |
 | `PATCH /api/users/<user_id>` | Changes the pencil color | Player |
-| `DELETE /api/users/<user_id>` | Deletes a player and everything of theirs, every year | 204 |
+| `DELETE /api/users/<user_id>` | Deletes a player and everything of theirs, every year. Admins only, and not themselves | 204 |
+| `POST /api/users/<user_id>/link` | Makes a player's link, ends earlier ones and signs out their devices. Admins only | 201, `{path}` |
+| `POST /api/users/<user_id>/device-link` | Makes a link for one more device, which works for an hour | 201, `{path}` |
 | `GET /api/cards?year=2027` | Gets everyone's cards for a year | List of cards |
 | `GET .../cards/<year>` | Gets a card | Card |
 | `PUT .../cards/<year>` | Creates the card, or changes its items | Card |
@@ -36,12 +45,14 @@ Any path outside `/api/` and `/static/` returns the app's page, so client-side r
   "id": "user_77c99958274b4410ac75d74a731f978b",
   "name": "Sam",
   "color": "cobalt",
+  "joined": true,
   "years": [2026, 2027],
   "createdAt": "2026-12-31T22:21:43.251751"
 }
 ```
 
 - `color` is `tomato`, `cobalt`, `grass`, `marigold`, `bubblegum` or `violet`. Players can share one.
+- `joined` is false until the player has signed in on a device.
 - `years` are the years the player has a card for.
 - Times are UTC, without a time zone in the text.
 
@@ -80,6 +91,26 @@ A card goes through three stages:
 1. **Draft or ready**: `PUT` the items as often as you like, with `""` for those not written yet.
 2. **Shuffled**: `POST .../shuffle`. It returns 409 if an item is empty or the card was shuffled before.
 3. **In play**: complete squares. `PUT` can still fix the text of an item, but can't empty one. It doesn't move marks.
+
+## Signing in
+
+A personal link looks like `/join#<token>`. The endpoints that make one return that as `path`, once: only a hash is kept.
+
+1. On `/join`, read the token from `location.hash` and ask whose it is: `POST /api/session/preview` with
+   `{"token": "..."}` returns `{"name": "Sam"}`.
+2. Show "Continue as Sam". On a click, `POST /api/session` with the same body. The response sets a cookie that scripts
+   can't read and the browser sends by itself, and it lasts a year. Then take the token out of the address bar.
+
+A link that doesn't work gets a 404. Links can be used more than once.
+
+At the start, `GET /api/session` returns 200 either way:
+
+```json
+{"user": {"id": "user_77c9...", "name": "Sam", "...": "..."}, "isAdmin": false}
+```
+
+`user` is null on a device that isn't signed in. Any other request from it gets a 401, also when a new link has just
+signed the device out.
 
 ## Requests
 
@@ -176,6 +207,8 @@ is no card, and `card` is null. Without `items` the card is an empty draft.
 | Status | Means |
 |---|---|
 | 400 | Something in the request isn't valid. `error` says what |
+| 401 | This device isn't signed in |
+| 403 | Someone else's card, or something only an admin can do |
 | 404 | No such player, card, square, photo or path |
 | 409 | Not possible at this stage of the card: shuffling a draft or a shuffled card, or completing a square before the shuffle |
 | 413 | The request is over 32 MB |

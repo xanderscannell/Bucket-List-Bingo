@@ -90,7 +90,7 @@ function MiniCard({ card, onClick }) {
     );
 }
 
-export default function OverviewView({ onOpenCard, onCreate }) {
+export default function OverviewView({ onOpenCard, onGoToCard }) {
     const [users, setUsers] = useState(null);
     const [chosenYear, setChosenYear] = useState(null);
     const [cards, setCards] = useState(null);
@@ -129,7 +129,7 @@ export default function OverviewView({ onOpenCard, onCreate }) {
         if (cards.length === 0) {
             return (
                 <EmptyState icon="🎯" title="No cards yet!" description="Create a bingo card to see the overview.">
-                    <button className="btn btn-primary" onClick={onCreate}>Create a Card</button>
+                    <button className="btn btn-primary" onClick={onGoToCard}>Go to My Card</button>
                 </EmptyState>
             );
         }

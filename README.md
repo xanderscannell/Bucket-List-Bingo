@@ -73,20 +73,16 @@ Open your browser and go to:
 http://localhost:5000
 ```
 
-That's it! Your family can now access the bingo app from any device on your local network.
+### 5. Sign In
 
-## Migrating Data
+Players sign in with a personal link. Make yourself the first player and admin:
+```bash
+python make_admin.py "Your Name" --new
+```
 
-### From localStorage (Old HTML Version)
+Open the link it prints after `http://localhost:5000`. Then use "Invite Someone" on the Players page to make links for everyone else. To make an existing player the admin, leave out `--new`.
 
-If you have data from the old localStorage version:
-
-1. Make sure the Flask server is running
-2. Open the old HTML file (`bucket_list_bingo.html`) in your browser
-3. Open `migrate_localStorage.html` in another tab
-4. Follow the migration instructions on the page
-
-### Updating Existing Database
+## Upgrading
 
 The app updates an older database by itself when it starts. Keep a copy of `instance/bingo.db` before upgrading.
 
@@ -115,7 +111,7 @@ To make this accessible from anywhere (not just your local network), you can dep
 
 ## How to Use
 
-1. **Create a User** - Click "Create New Card" and fill in your name and 24 bucket list items
+1. **Create Your Card** - Open your personal link and fill in 24 bucket list items
 2. **Randomize** - Click the "Randomize!" button to shuffle your card (one-time only)
 3. **Mark Progress & Add Details** - Click on any cell to:
    - Mark it as complete
@@ -132,7 +128,7 @@ To make this accessible from anywhere (not just your local network), you can dep
    - Rankings by bingos achieved
    - Visual overview of all users' progress
    - 📷 icon indicates items with photos
-6. **Switch Users** - Use the "Switch User" tab to view or manage different family members
+6. **Players** - Look at anyone's cards, or sign in on another device with "Add a device"
 
 ## Project Structure
 
@@ -140,6 +136,8 @@ To make this accessible from anywhere (not just your local network), you can dep
 bucket_list_bingo/
 ├── app.py                        # Flask application with API endpoints
 ├── models.py                     # Database models (Users, BingoData, Progress, Photos)
+├── auth.py                       # Signing in with personal links, and who may change what
+├── make_admin.py                 # Command that makes the first link
 ├── photos.py                     # Storing and serving photos
 ├── validation.py                 # Checks on API requests
 ├── config.py                     # Configuration settings
@@ -147,13 +145,11 @@ bucket_list_bingo/
 ├── README.md                     # This file
 ├── migrations.py                 # Updates older databases when the app starts
 ├── tests/                        # Backend tests (pytest)
-├── migrate_localStorage.html     # Migration tool for old data
 ├── instance/
 │   └── bingo.db                 # SQLite database (created automatically)
-├── frontend/                     # React app, built with Vite
-│   ├── public/                  # Icons
-│   └── src/                     # Components, views and styles
-└── bucket_list_bingo.html       # Old version (for reference/migration)
+└── frontend/                     # React app, built with Vite
+    ├── public/                  # Icons
+    └── src/                     # Components, views and styles
 ```
 
 ## API Endpoints
@@ -162,7 +158,7 @@ See [docs/api.md](docs/api.md).
 
 ## Database
 
-The application uses SQLite (stored in `instance/bingo.db`) with four tables:
+The application uses SQLite (stored in `instance/bingo.db`) with these tables:
 
 - **users** - User information (id, name, created_at)
 - **bingo_data** - Bingo card items, one row per user and year (items as JSON)
@@ -171,6 +167,7 @@ The application uses SQLite (stored in `instance/bingo.db`) with four tables:
   - Randomization status
   - Cell details (completion dates, notes, URLs of photos) stored as JSON
 - **photos** - The photos and their thumbnails
+- **links**, **devices** - Personal links and signed-in devices, as hashes
 
 ## Troubleshooting
 
