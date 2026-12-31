@@ -55,7 +55,7 @@ Before the session ends:
 
 **Phase**: Maintenance & Enhancement
 **Working on**: Bug fixes and UX polish (timezone handling, activity feed, modals)
-**Key constraint**: Keep it simple — vanilla JS frontend, SQLite backend, local network deployment
+**Key constraint**: React and Vite frontend in `frontend/` (open to ambitious UI work), simple Flask and SQLite backend
 
 ## Reference
 

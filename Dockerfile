@@ -1,3 +1,11 @@
+FROM node:24-slim AS frontend
+
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm test && npm run build
+
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,7 +18,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY *.py ./
-COPY static ./static
+COPY --from=frontend /frontend/dist ./frontend/dist
 
 # Fixed uid so the host's data directory can be given to it (chown 10001:10001).
 RUN useradd --uid 10001 --no-create-home app

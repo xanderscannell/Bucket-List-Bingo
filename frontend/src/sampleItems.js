@@ -1,0 +1,27 @@
+// Placeholders for the creator form, and sample data for developer mode
+export const SAMPLE_ITEMS = [
+    'Visit a new country',
+    'Learn to play an instrument',
+    'Run a 5k race',
+    'Try surfing',
+    'Write in a journal for 30 days',
+    'Learn a new language',
+    'Go on a road trip',
+    'Take a cooking class',
+    'Volunteer at an animal shelter',
+    'Watch the sunrise',
+    'Plant a garden',
+    'Try skydiving',
+    'Read 12 books this year',
+    'Learn to meditate',
+    'Go camping under the stars',
+    'Take a dance class',
+    'Visit a museum',
+    'Try a new cuisine',
+    'Complete a puzzle',
+    'Go hiking in the mountains',
+    'Learn photography',
+    'Attend a live concert',
+    'Start a new hobby',
+    'Make something from scratch'
+];

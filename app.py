@@ -9,7 +9,8 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 
-app = Flask(__name__, static_folder='static')
+# The built React app (run "npm run build" in frontend/ to create it)
+app = Flask(__name__, static_folder='frontend/dist', static_url_path='/static')
 app.config.from_object(Config)
 CORS(app)
 
@@ -64,7 +65,7 @@ with app.app_context():
 # Serve the frontend
 @app.route('/')
 def index():
-    return send_from_directory('static', 'index.html')
+    return send_from_directory(app.static_folder, 'index.html')
 
 # API Routes
 

@@ -28,7 +28,9 @@ jobs:
       - name: Check that the app works and keeps its data
         run: |
           url=http://127.0.0.1:5000
-          curl -fsS "$url/" -o /dev/null
+          # The page, and the script it loads
+          script=$(curl -fsS "$url/" | grep -o '/static/assets/[^"]*\.js')
+          curl -fsS "$url$script" -o /dev/null
           curl -fsS "$url/api/users" -H 'Content-Type: application/json' \
             -d '{"userName": "CI", "year": 2026, "items": ["one"]}'
           docker compose up -d --force-recreate --wait --wait-timeout 90

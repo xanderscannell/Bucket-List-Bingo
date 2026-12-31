@@ -32,11 +32,12 @@ This version replaces localStorage with a Flask backend and SQLite database, ena
 
 ## Quick Start
 
-### 1. Install Python
+### 1. Install Python and Node.js
 
-Make sure you have Python 3.8 or higher installed. Check with:
+Make sure you have Python 3.8 or higher and Node.js 24 installed. Check with:
 ```bash
 python --version
+node --version
 ```
 
 ### 2. Install Dependencies
@@ -44,7 +45,13 @@ python --version
 Open a terminal in this folder and run:
 ```bash
 pip install -r requirements.txt
+cd frontend
+npm ci
+npm run build
+cd ..
 ```
+
+Run the `npm` commands again whenever the frontend changes.
 
 ### 3. Run the Server
 
@@ -145,8 +152,9 @@ bucket_list_bingo/
 ├── migrate_localStorage.html     # Migration tool for old data
 ├── instance/
 │   └── bingo.db                 # SQLite database (created automatically)
-├── static/
-│   └── index.html               # Frontend application (single-page app)
+├── frontend/                     # React app, built with Vite
+│   ├── public/                  # Icons
+│   └── src/                     # Components, views and styles
 └── bucket_list_bingo.html       # Old version (for reference/migration)
 ```
 
@@ -213,6 +221,16 @@ Photos are stored as base64-encoded images in the database. If your database gro
 3. The database file is located at `instance/bingo.db` for easy backup
 
 ## Development
+
+### Frontend
+
+With Flask running on port 5000, start the dev server in a second terminal:
+```bash
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. Changes show up as you save, and API calls go to Flask. Run `npm test` for the unit tests.
 
 ### Debug Mode
 
