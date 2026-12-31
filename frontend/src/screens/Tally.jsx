@@ -17,7 +17,7 @@ export default function Tally({ seed, count, what = 'done', delay = SCRIBBLE_TIM
             style={{ position: 'relative', width: 200, aspectRatio: `${width} / 40` }}
         >
             {single.map((stroke, i) => (
-                <Mark key={i} ink={INK.tally} firm strokes={stroke} width={width} height={40} drawn={i < count} delay={delay} />
+                <Mark key={i} className="mark-line" ink={INK.tally} firm strokes={stroke} width={width} height={40} drawn={i < count} delay={delay} />
             ))}
         </div>
     );

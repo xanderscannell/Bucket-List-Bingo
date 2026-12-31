@@ -29,6 +29,7 @@
     --desk: #2a2b31;
     /* Hand is foil. This is for the few places that need one plain color. */
     --hand: #d9b3ff;
+    --hand-line: #d9b3ff;
     --on-hand: #0d0d10;
     --rainbow: repeating-linear-gradient(
         118deg in oklab,

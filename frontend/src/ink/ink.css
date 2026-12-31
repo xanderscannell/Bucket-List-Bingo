@@ -11,10 +11,12 @@
 }
 
 .mark-hand { color: var(--hand); }
+.mark-hand.mark-line { color: var(--hand-line); }
 
 /* White, and behind the foil, which colors it. For that no parent may have a
    z-index, transform or opacity, up to the sheet. */
-[data-look='scratch'] .mark-hand {
+[data-look='scratch'] .mark-hand,
+[data-look='scratch'] .mark-hand.mark-line {
     z-index: -2;
     color: #fff;
 }

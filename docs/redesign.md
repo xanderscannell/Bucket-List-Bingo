@@ -44,7 +44,7 @@ Everything on the sheet is in one of two inks, and both looks share the split. `
 | Print | What came on the sheet | Graphite | White |
 | Hand | What a person made | Their pencil | Rainbow foil |
 
-Hand is the shading of finished squares, the ring around a bingo, and the main button. Everything else is print for now, including the title, the words in the squares, the tally and the grid. Marigold is too light for words (1.8:1), so words in hand ink would need a darker one.
+Hand is the player's name in the title, the tally, the shading of finished squares, the ring around a bingo, and the main button. Everything else is print, including the year, the grid and the words in the squares: 24 colored items would drown out the finished ones. Marigold is too light for letters and thin lines (1.8:1), so those use a darker one, `#b87c00` (3.3:1).
 
 ### Type
 

@@ -1,6 +1,6 @@
 /* What the two inks of inks.js look like. Print is the normal text color, so only
    hand needs anything done. Marks do this for themselves, in ink.css. */
-.ink-hand { color: var(--hand); }
+.ink-hand { color: var(--hand-line); }
 
 [data-look='scratch'] .ink-hand {
     color: transparent;
