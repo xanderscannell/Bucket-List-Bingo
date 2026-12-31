@@ -15,7 +15,7 @@ export default function UsersView({ currentUserId, onSelect, onDelete, onCreate 
 
     async function handleDelete(event, user) {
         event.stopPropagation();
-        if (!confirm(`Are you sure you want to delete ${user.name}'s bingo card? This cannot be undone.`)) return;
+        if (!confirm(`Are you sure you want to delete ${user.name} and all their bingo cards? This cannot be undone.`)) return;
         const remaining = await onDelete(user.id);
         if (remaining) setUsers(remaining);
     }
@@ -39,7 +39,7 @@ export default function UsersView({ currentUserId, onSelect, onDelete, onCreate 
                 <div
                     key={user.id}
                     className={`user-card ${isActive ? 'active' : ''}`}
-                    onClick={() => onSelect(user.id)}
+                    onClick={() => onSelect(user)}
                 >
                     <div className="user-info">
                         <h3>{user.name}{isActive && ' (Current)'}</h3>

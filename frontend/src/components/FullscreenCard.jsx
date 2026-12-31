@@ -21,7 +21,7 @@ export default function FullscreenCard({ user, data, progress, onOpenItem, onClo
             <div
                 key={position}
                 className={classes.filter(Boolean).join(' ')}
-                onClick={isMarked ? () => onOpenItem(user.id, itemIndex, data.items[itemIndex]) : undefined}
+                onClick={isMarked ? () => onOpenItem(data, itemIndex, data.items[itemIndex]) : undefined}
             >
                 {data.items[itemIndex]}
             </div>

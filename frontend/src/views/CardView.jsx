@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import { bingoPositions, FREE_POSITION, hasPhotos, POSITIONS, toItemIndex } from '../bingo.js';
+import YearPicker from '../components/YearPicker.jsx';
 
 export default function CardView({
-    active, bingo, onOpenItem, onRandomize, onReset, onClear, onToggleDevMode, children
+    active, bingo, onOpenItem, onRandomize, onReset, onClear, onToggleDevMode,
+    years, onSelectYear, creatableYears, onCreateYear, children
 }) {
     const { card, cellRefs, shuffling, highlighted, pulsing, clearPulse } = bingo;
     const { data, progress } = card;
@@ -60,6 +62,16 @@ export default function CardView({
             <div className="container">
                 <h1>{data.userName && `${data.userName}'s `}{data.year} Bingo Bucket List</h1>
                 <div className="subtitle no-print">Click to mark completed!</div>
+
+                {(years.length > 1 || creatableYears.length > 0) && (
+                    <YearPicker years={years} selected={card.year} onSelect={onSelectYear}>
+                        {creatableYears.map(year => (
+                            <button key={year} className="btn btn-secondary btn-sm" onClick={() => onCreateYear(year)}>
+                                Create {year} card
+                            </button>
+                        ))}
+                    </YearPicker>
+                )}
 
                 <div className="bingo-card">{POSITIONS.map(renderCell)}</div>
 

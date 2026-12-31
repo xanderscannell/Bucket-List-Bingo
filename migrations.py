@@ -1,0 +1,74 @@
+"""Bring an existing database up to date with models.py.
+
+This runs every time the app starts, before it serves anything. Each step looks
+at the data and does nothing if there is nothing to do. The steps share one
+transaction, so a failure leaves the database as it was.
+
+A failed deploy goes back to the previous image but not to the previous
+database. So the older code must still run on a migrated database: keep its
+tables and columns, and let new columns be NULL, as older code won't fill them.
+Rows it adds in the meantime are repaired the next time this runs.
+"""
+import sqlite3
+from contextlib import closing
+
+from sqlalchemy.dialects import sqlite
+from sqlalchemy.schema import CreateTable
+
+from models import BingoData, Progress, db
+
+
+def prepare_database():
+    """Create missing tables, then migrate. Needs an app context."""
+    db.create_all()
+    # Autocommit mode, so that BEGIN and COMMIT here are the only ones
+    with closing(sqlite3.connect(db.engine.url.database, timeout=30, isolation_level=None)) as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            _allow_a_card_per_year(conn)
+            _give_every_card_its_progress(conn)
+            conn.execute('COMMIT')
+        except BaseException:
+            conn.execute('ROLLBACK')
+            raise
+
+
+def _columns(conn, table):
+    return [row[1] for row in conn.execute(f'PRAGMA table_info({table})')]
+
+
+def _allow_a_card_per_year(conn):
+    # SQLite can't drop the old UNIQUE (user_id), so the tables are rebuilt
+    if 'year' in _columns(conn, 'progress'):
+        return
+    for model in (BingoData, Progress):
+        table = model.__tablename__
+        shared = ', '.join(c for c in _columns(conn, table) if c in model.__table__.columns)
+        count = f'SELECT COUNT(*) FROM {table}'
+        before = conn.execute(count).fetchone()
+
+        conn.execute(f'ALTER TABLE {table} RENAME TO old_{table}')
+        conn.execute(str(CreateTable(model.__table__).compile(dialect=sqlite.dialect())))
+        conn.execute(f'INSERT INTO {table} ({shared}) SELECT {shared} FROM old_{table}')
+        if conn.execute(count).fetchone() != before:
+            raise RuntimeError(f'Rows went missing while rebuilding {table}')
+        conn.execute(f'DROP TABLE old_{table}')
+
+
+def _give_every_card_its_progress(conn):
+    conn.execute('''
+        UPDATE progress SET year = (
+            SELECT MAX(year) FROM bingo_data AS card
+            WHERE card.user_id = progress.user_id AND NOT EXISTS (
+                SELECT 1 FROM progress AS other
+                WHERE other.user_id = card.user_id AND other.year = card.year
+            )
+        ) WHERE year IS NULL
+    ''')
+    conn.execute('''
+        INSERT INTO progress (user_id, year, randomized, updated_at)
+        SELECT user_id, year, 0, strftime('%Y-%m-%d %H:%M:%f', 'now') FROM bingo_data AS card
+        WHERE NOT EXISTS (
+            SELECT 1 FROM progress WHERE progress.user_id = card.user_id AND progress.year = card.year
+        )
+    ''')

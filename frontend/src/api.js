@@ -12,23 +12,23 @@ async function request(endpoint, method = 'GET', body) {
     return response.status === 204 ? null : response.json();
 }
 
+const cardPath = (userId, year) => `/users/${userId}/cards/${year}`;
+
 export const getUsers = () => request('/users');
 export const getUser = (userId) => request(`/users/${userId}`);
 export const createUser = (bingoData) => request('/users', 'POST', bingoData);
 export const deleteUser = (userId) => request(`/users/${userId}`, 'DELETE');
 
-export const getBingoData = (userId) => request(`/users/${userId}/data`);
-export const updateBingoData = (userId, data) => request(`/users/${userId}/data`, 'PUT', data);
+export const getCard = (userId, year) => request(cardPath(userId, year));
+export const saveCard = (userId, year, items) => request(cardPath(userId, year), 'PUT', { items });
+export const deleteCard = (userId, year) => request(cardPath(userId, year), 'DELETE');
 
-export const getProgress = (userId) => request(`/users/${userId}/progress`);
-export const updateProgress = (userId, progress) => request(`/users/${userId}/progress`, 'PUT', progress);
-export const resetProgress = (userId) => request(`/users/${userId}/reset-progress`, 'POST');
-export const markRandomized = (userId) => request(`/users/${userId}/randomize`, 'POST');
+export const updateProgress = (userId, year, progress) => request(`${cardPath(userId, year)}/progress`, 'PUT', progress);
+export const resetProgress = (userId, year) => request(`${cardPath(userId, year)}/reset`, 'POST');
 
-export const getCellDetails = (userId, itemIndex) => request(`/users/${userId}/cell/${itemIndex}/details`);
-export const updateCellDetails = (userId, itemIndex, details) =>
-    request(`/users/${userId}/cell/${itemIndex}/details`, 'PUT', details);
-export const deleteCellDetails = (userId, itemIndex) =>
-    request(`/users/${userId}/cell/${itemIndex}/details`, 'DELETE');
+export const updateSquareDetails = (userId, year, itemIndex, details) =>
+    request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'PUT', details);
+export const deleteSquareDetails = (userId, year, itemIndex) =>
+    request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'DELETE');
 
 export const getActivityFeed = () => request('/activity/feed');

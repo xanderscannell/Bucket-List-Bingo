@@ -87,13 +87,7 @@ If you have data from the old localStorage version:
 
 ### Updating Existing Database
 
-If you're upgrading from an earlier version without the photos/stories feature, run the migration script:
-
-```bash
-python migrate_add_cell_details.py
-```
-
-This will add the necessary database column to support completion details without losing any existing data.
+The app updates an older database by itself when it starts. Keep a copy of `instance/bingo.db` before upgrading.
 
 ## Accessing from Other Devices
 
@@ -148,7 +142,8 @@ bucket_list_bingo/
 ├── config.py                     # Configuration settings
 ├── requirements.txt              # Python dependencies
 ├── README.md                     # This file
-├── migrate_add_cell_details.py   # Database migration script for new features
+├── migrations.py                 # Updates older databases when the app starts
+├── tests/                        # Backend tests (pytest)
 ├── migrate_localStorage.html     # Migration tool for old data
 ├── instance/
 │   └── bingo.db                 # SQLite database (created automatically)
@@ -160,36 +155,15 @@ bucket_list_bingo/
 
 ## API Endpoints
 
-The Flask backend provides these REST API endpoints:
-
-**User Management:**
-- `GET /api/users` - Get all users
-- `POST /api/users` - Create new user with bingo data
-- `GET /api/users/<user_id>` - Get specific user
-- `DELETE /api/users/<user_id>` - Delete user and all data
-
-**Bingo Card Data:**
-- `GET /api/users/<user_id>/data` - Get user's bingo items
-- `PUT /api/users/<user_id>/data` - Update user's bingo items
-
-**Progress Tracking:**
-- `GET /api/users/<user_id>/progress` - Get user's progress
-- `PUT /api/users/<user_id>/progress` - Update user's progress
-- `POST /api/users/<user_id>/randomize` - Mark card as randomized
-- `POST /api/users/<user_id>/reset-progress` - Reset user's progress
-
-**Completion Details (Photos & Stories):**
-- `GET /api/users/<user_id>/cell/<cell_index>/details` - Get details for a specific cell
-- `PUT /api/users/<user_id>/cell/<cell_index>/details` - Update details for a specific cell
-- `DELETE /api/users/<user_id>/cell/<cell_index>/details` - Delete details for a specific cell
+See [docs/api.md](docs/api.md).
 
 ## Database
 
 The application uses SQLite (stored in `instance/bingo.db`) with three tables:
 
 - **users** - User information (id, name, created_at)
-- **bingo_data** - Bingo card items for each user (items as JSON, year)
-- **progress** - Progress tracking including:
+- **bingo_data** - Bingo card items, one row per user and year (items as JSON)
+- **progress** - Progress on each card, one row per user and year, including:
   - Marked cells (which items are completed)
   - Randomization status
   - Cell details (photos, completion dates, notes) stored as JSON
@@ -231,6 +205,13 @@ npm run dev
 ```
 
 Open http://localhost:5173. Changes show up as you save, and API calls go to Flask. Run `npm test` for the unit tests.
+
+### Backend tests
+
+```bash
+pip install pytest
+python -m pytest
+```
 
 ### Debug Mode
 

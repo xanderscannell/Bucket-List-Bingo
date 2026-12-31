@@ -19,6 +19,15 @@ jobs:
       # .context is a submodule with no URL.
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Test the backend
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest
+
       - name: Build and start the container
         run: |
           mkdir data
@@ -31,10 +40,13 @@ jobs:
           # The page, and the script it loads
           script=$(curl -fsS "$url/" | grep -o '/static/assets/[^"]*\.js')
           curl -fsS "$url$script" -o /dev/null
-          curl -fsS "$url/api/users" -H 'Content-Type: application/json' \
-            -d '{"userName": "CI", "year": 2026, "items": ["one"]}'
+          items=$(jq -nc '[range(24) | "Item \(.)"]')
+          user=$(curl -fsS "$url/api/users" -H 'Content-Type: application/json' \
+            -d "{\"userName\": \"CI\", \"year\": 2026, \"items\": $items}" | jq -r .user.id)
+          curl -fsS -X PUT "$url/api/users/$user/cards/2027" -H 'Content-Type: application/json' \
+            -d "{\"items\": $items}"
           docker compose up -d --force-recreate --wait --wait-timeout 90
-          curl -fsS "$url/api/users" | jq -e 'length == 1 and .[0].name == "CI"'
+          curl -fsS "$url/api/users" | jq -e 'length == 1 and .[0].name == "CI" and .[0].years == [2026, 2027]'
 
       - name: Show logs
         if: failure()

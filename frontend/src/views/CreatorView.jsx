@@ -1,21 +1,23 @@
 import { useRef } from 'react';
 import { SAMPLE_ITEMS } from '../sampleItems.js';
 
-export default function CreatorView({ active, onCreate, renderDevPanel }) {
+// userName is set when the card is for an existing user, and years are the ones to choose from
+export default function CreatorView({ active, userName, years, onCreate, renderDevPanel }) {
     const form = useRef(null);
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
         const values = new FormData(form.current);
-        onCreate({
-            userName: values.get('userName'),
+        const created = await onCreate({
+            userName: userName || values.get('userName'),
             items: values.getAll('item'),
-            year: new Date().getFullYear()
+            year: Number(values.get('year'))
         });
+        if (created) form.current.reset();
     }
 
     function fillWithSamples() {
-        form.current.elements.userName.value = 'Demo User';
+        if (!userName) form.current.elements.userName.value = 'Demo User';
         [...form.current.elements.item].forEach((input, i) => { input.value = SAMPLE_ITEMS[i]; });
         alert('Form filled with sample data! 📝');
     }
@@ -23,15 +25,24 @@ export default function CreatorView({ active, onCreate, renderDevPanel }) {
     return (
         <div className={`view ${active ? 'active' : ''}`}>
             <div className="container">
-                <h1>Create Your Bingo Bucket List</h1>
+                <h1>Create {userName ? `${userName}'s ${years[0]}` : 'Your'} Bingo Bucket List</h1>
                 <div className="subtitle">
-                    Fill in your name and 24 bucket list items to create your personalized bingo card
+                    Fill in {userName ? '' : 'your name and '}24 bucket list items to create your personalized bingo card
                 </div>
 
                 <form ref={form} onSubmit={handleSubmit}>
+                    {!userName && (
+                        <div className="form-section">
+                            <label htmlFor="userName">Name</label>
+                            <input type="text" id="userName" name="userName" placeholder="Enter your name" required />
+                        </div>
+                    )}
+
                     <div className="form-section">
-                        <label htmlFor="userName">Name</label>
-                        <input type="text" id="userName" name="userName" placeholder="Enter your name" required />
+                        <label htmlFor="year">Year</label>
+                        <select id="year" name="year" key={years.join()} defaultValue={years.at(-1)}>
+                            {years.map(year => <option key={year}>{year}</option>)}
+                        </select>
                     </div>
 
                     <div className="form-section">

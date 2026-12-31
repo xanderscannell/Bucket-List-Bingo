@@ -50,10 +50,10 @@ export default function ActivityView({ onOpenItem, onGoToCard }) {
         if (!activities) return <ActivitySkeleton />;
         return activities.map(activity => (
             <ActivityCard
-                key={`${activity.userId}-${activity.cellIndex}`}
+                key={`${activity.userId}-${activity.year}-${activity.cellIndex}`}
                 activity={activity}
                 onClick={() => onOpenItem(
-                    activity.userId,
+                    activity,
                     activity.cellIndex,
                     `${activity.userName}'s Completion: ${activity.itemText}`
                 )}
