@@ -1,8 +1,9 @@
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
-from models import db, User, BingoData, Progress
+from models import db, User, BingoData, Photo, Progress
 from config import Config
 from migrations import prepare_database
+from photos import delete_photos, photo_routes, save_photos
 import json
 import os
 import uuid
@@ -15,6 +16,7 @@ CORS(app)
 
 # Initialize database
 db.init_app(app)
+app.register_blueprint(photo_routes)
 
 with app.app_context():
     prepare_database()
@@ -58,6 +60,7 @@ def get_user(user_id):
 def delete_user(user_id):
     """Delete a user and their cards from every year"""
     user = User.query.get_or_404(user_id)
+    Photo.query.filter_by(user_id=user_id).delete()
     db.session.delete(user)
     db.session.commit()
     return '', 204
@@ -98,6 +101,7 @@ def save_card(user_id, year):
 def delete_card(user_id, year):
     """Delete a user's card for one year. The user stays, even without cards."""
     progress = get_progress_or_404(user_id, year)
+    Photo.query.filter_by(user_id=user_id, year=year).delete()
     db.session.delete(progress.card)
     db.session.delete(progress)
     db.session.commit()
@@ -129,8 +133,9 @@ def update_square_details(user_id, year, index):
     data = request.json
     progress = get_progress_or_404(user_id, year)
     details = json.loads(progress.cell_details or '{}')
+    current = details.get(str(index), {}).get('photos', [])
     details[str(index)] = {
-        'photos': data.get('photos', []),  # Base64 data URLs
+        'photos': save_photos(user_id, year, data.get('photos', []), current),
         'date': data.get('date'),
         'notes': data.get('notes', '')
     }
@@ -143,7 +148,7 @@ def delete_square_details(user_id, year, index):
     """Delete the date, photos and notes of one square"""
     progress = get_progress_or_404(user_id, year)
     details = json.loads(progress.cell_details or '{}')
-    details.pop(str(index), None)
+    delete_photos(details.pop(str(index), {}).get('photos', []))
     progress.cell_details = json.dumps(details)
     db.session.commit()
     return jsonify(progress.to_dict())
@@ -170,7 +175,7 @@ def get_activity_feed():
                 'cellIndex': int(index),
                 'date': details['date'],
                 'photos': photos,
-                'photoThumbnail': photos[0] if photos else None,
+                'photoThumbnail': f'{photos[0]}/thumb' if photos else None,
                 'notes': details.get('notes', '')
             })
 

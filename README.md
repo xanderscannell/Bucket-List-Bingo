@@ -159,14 +159,15 @@ See [docs/api.md](docs/api.md).
 
 ## Database
 
-The application uses SQLite (stored in `instance/bingo.db`) with three tables:
+The application uses SQLite (stored in `instance/bingo.db`) with four tables:
 
 - **users** - User information (id, name, created_at)
 - **bingo_data** - Bingo card items, one row per user and year (items as JSON)
 - **progress** - Progress on each card, one row per user and year, including:
   - Marked cells (which items are completed)
   - Randomization status
-  - Cell details (photos, completion dates, notes) stored as JSON
+  - Cell details (completion dates, notes, URLs of photos) stored as JSON
+- **photos** - The photos and their thumbnails
 
 ## Troubleshooting
 
@@ -189,10 +190,7 @@ Delete `instance/bingo.db` and restart the server - it will create a fresh datab
 
 ### Database getting too large?
 
-Photos are stored as base64-encoded images in the database. If your database grows too large:
-1. Photos are automatically compressed when uploaded (max 1200px width, 80% quality)
-2. For very large databases, consider backing up and starting fresh each year
-3. The database file is located at `instance/bingo.db` for easy backup
+Photos are stored in the database, so that one file holds everything there is to back up. They are compressed before upload (max 1200px width, 80% quality), and are deleted along with their square, card or user.
 
 ## Development
 

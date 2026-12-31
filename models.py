@@ -43,7 +43,7 @@ class Progress(db.Model):
     # there was a card per year; migrations.py fills those in.
     year = db.Column(db.Integer, nullable=True)
     marked_cells = db.Column(db.Text, nullable=True)  # JSON array of indices
-    cell_details = db.Column(db.Text, nullable=True)  # JSON object with details per cell index
+    cell_details = db.Column(db.Text, nullable=True)  # JSON object of item index to {date, notes, photos}, where photos are URLs
     randomized = db.Column(db.Boolean, nullable=False, default=False)
     updated_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
@@ -66,3 +66,14 @@ class Progress(db.Model):
             'cellDetails': json.loads(self.cell_details or '{}'),
             'updatedAt': self.updated_at.isoformat()
         }
+
+class Photo(db.Model):
+    __tablename__ = 'photos'
+
+    id = db.Column(db.String(32), primary_key=True)
+    user_id = db.Column(db.String(50), db.ForeignKey('users.id'), nullable=False)
+    year = db.Column(db.Integer, nullable=False)  # Of the card it is on
+    mime_type = db.Column(db.String(50), nullable=False)
+    # Before data, so that SQLite needn't read past the full photo to reach it
+    thumbnail = db.Column(db.LargeBinary, nullable=True)
+    data = db.Column(db.LargeBinary, nullable=False)

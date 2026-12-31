@@ -1,14 +1,18 @@
 """Migrating databases made by the release before there was a card per year."""
+import base64
 import json
 import sqlite3
 from contextlib import closing
+from io import BytesIO
 
 import pytest
 from flask import Flask
+from PIL import Image
 
 import migrations
-from conftest import ITEMS
-from models import Progress, User, db
+from conftest import ITEMS, data_url
+from models import Photo, Progress, User, db
+from photos import photo_routes
 
 OLD_SCHEMA = '''
     CREATE TABLE users (
@@ -26,7 +30,13 @@ OLD_SCHEMA = '''
     );
 '''
 TIME = '2026-01-02 03:04:05.678901'
-DETAILS = {'3': {'photos': [], 'date': '2026-03-22', 'notes': 'Café ☕'}}
+BROKEN_PHOTO = 'data:image/jpeg;base64,not base64!'
+UNREADABLE_PHOTO = 'data:image/heic;base64,aGVsbG8='
+DETAILS = {
+    '3': {'photos': [data_url(color='red'), data_url(color='blue', format='PNG')], 'date': '2026-03-22', 'notes': 'Café ☕'},
+    '7': {'photos': [], 'date': '2026-03-23', 'notes': ''},
+    '9': {'photos': [BROKEN_PHOTO, UNREADABLE_PHOTO], 'date': None, 'notes': 'data:'}
+}
 
 
 @pytest.fixture
@@ -69,7 +79,8 @@ def test_cards_and_progress_survive(migrated):
     ann = card('user_1')
     assert ann['items'] == ITEMS
     assert ann['markedCells'] == [3, 7]
-    assert ann['cellDetails'] == DETAILS
+    without_photos = {index: {**square, 'photos': None} for index, square in DETAILS.items()}
+    assert {index: {**square, 'photos': None} for index, square in ann['cellDetails'].items()} == without_photos
     assert ann['randomized'] is True
     assert ann['updatedAt'] == '2026-01-02T03:04:05.678901'
     assert card('user_2')['markedCells'] == []
@@ -91,7 +102,7 @@ def test_migrating_again_changes_nothing(migrated, path):
 def test_a_failure_leaves_the_database_alone(path, monkeypatch):
     def fail(conn):
         raise RuntimeError('boom')
-    monkeypatch.setattr(migrations, '_give_every_card_its_progress', fail)
+    monkeypatch.setattr(migrations, '_move_photos_out_of_the_cards', fail)
     before = dump(path)
 
     app = Flask(__name__)
@@ -116,3 +127,50 @@ def test_rows_added_after_a_rollback_are_repaired(migrated):
 
     migrations.prepare_database()
     assert card('user_3')['markedCells'] == [5]
+
+
+def decode(url):
+    return base64.b64decode(url.split(',')[1])
+
+
+def test_photos_move_to_their_own_table(migrated):
+    details = card('user_1')['cellDetails']
+    photos = [db.session.get(Photo, url.rsplit('/', 1)[1]) for url in details['3']['photos']]
+    assert [photo.data for photo in photos] == [decode(url) for url in DETAILS['3']['photos']]
+    assert [photo.mime_type for photo in photos] == ['image/jpeg', 'image/png']
+    assert {(photo.user_id, photo.year) for photo in photos} == {('user_1', 2026)}
+
+
+def test_photos_that_cannot_be_read_are_kept(migrated):
+    broken, unreadable = card('user_1')['cellDetails']['9']['photos']
+    assert broken == BROKEN_PHOTO
+    photo = db.session.get(Photo, unreadable.rsplit('/', 1)[1])
+    assert (photo.data, photo.mime_type) == (b'hello', 'application/octet-stream')
+
+
+def test_migrated_photos_are_served_with_a_thumbnail(migrated):
+    migrated.register_blueprint(photo_routes)
+    details = card('user_1')['cellDetails']
+    client = migrated.test_client()
+    url = details['3']['photos'][0]
+    for _ in range(2):  # made the first time, stored the second
+        with Image.open(BytesIO(client.get(f'{url}/thumb').data)) as image:
+            assert image.size == (480, 360)
+    unreadable = details['9']['photos'][1]
+    assert client.get(f'{unreadable}/thumb').data == b'hello'
+
+
+def test_photos_added_after_a_rollback_are_moved(migrated):
+    """The old code puts data URLs in the cards again, next to the URLs it kept"""
+    progress = Progress.query.filter_by(user_id='user_1').one()
+    details = json.loads(progress.cell_details)
+    kept = details['3']['photos'][0]
+    details['3']['photos'] = [kept, data_url(color='green')]
+    progress.cell_details = json.dumps(details)
+    db.session.commit()
+
+    migrations.prepare_database()
+    db.session.expire_all()
+    photos = card('user_1')['cellDetails']['3']['photos']
+    assert photos[0] == kept
+    assert db.session.get(Photo, photos[1].rsplit('/', 1)[1]).data == decode(data_url(color='green'))

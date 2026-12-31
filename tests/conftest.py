@@ -1,9 +1,12 @@
+import base64
 import os
 import sys
 import tempfile
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
@@ -31,3 +34,9 @@ def sam(client):
     """A player with a 2026 card. Returns the URL of the player."""
     response = client.post('/api/users', json={'userName': 'Sam', 'year': 2026, 'items': ITEMS})
     return f"/api/users/{response.json['user']['id']}"
+
+
+def data_url(width=1200, height=900, color='red', format='JPEG'):
+    output = BytesIO()
+    Image.new('RGB', (width, height), color).save(output, format)
+    return f'data:image/{format.lower()};base64,{base64.b64encode(output.getvalue()).decode()}'

@@ -9,6 +9,7 @@ database. So the older code must still run on a migrated database: keep its
 tables and columns, and let new columns be NULL, as older code won't fill them.
 Rows it adds in the meantime are repaired the next time this runs.
 """
+import json
 import sqlite3
 from contextlib import closing
 
@@ -16,6 +17,7 @@ from sqlalchemy.dialects import sqlite
 from sqlalchemy.schema import CreateTable
 
 from models import BingoData, Progress, db
+from photos import MIME_TYPES, new_photo_id, parse_data_url, photo_url
 
 
 def prepare_database():
@@ -27,6 +29,7 @@ def prepare_database():
         try:
             _allow_a_card_per_year(conn)
             _give_every_card_its_progress(conn)
+            _move_photos_out_of_the_cards(conn)
             conn.execute('COMMIT')
         except BaseException:
             conn.execute('ROLLBACK')
@@ -72,3 +75,31 @@ def _give_every_card_its_progress(conn):
             SELECT 1 FROM progress WHERE progress.user_id = card.user_id AND progress.year = card.year
         )
     ''')
+
+
+def _move_photos_out_of_the_cards(conn):
+    # Thumbnails are left for later (see photos.py), to keep the start quick
+    ids = conn.execute(
+        "SELECT id FROM progress WHERE year IS NOT NULL AND cell_details LIKE '%\"data:%'").fetchall()
+    for (progress_id,) in ids:
+        user_id, year, cell_details = conn.execute(
+            'SELECT user_id, year, cell_details FROM progress WHERE id = ?', (progress_id,)).fetchone()
+        details = json.loads(cell_details)
+        for square in details.values():
+            square['photos'] = [_move_photo(conn, user_id, year, photo) for photo in square.get('photos') or []]
+        conn.execute('UPDATE progress SET cell_details = ? WHERE id = ?', (json.dumps(details), progress_id))
+
+
+def _move_photo(conn, user_id, year, photo):
+    if not photo.startswith('data:'):
+        return photo  # moved already
+    try:
+        mime_type, data = parse_data_url(photo)
+    except ValueError:
+        return photo  # broken, but not ours to throw away
+    if mime_type not in MIME_TYPES.values():
+        mime_type = 'application/octet-stream'
+    photo_id = new_photo_id()
+    conn.execute('INSERT INTO photos (id, user_id, year, mime_type, data) VALUES (?, ?, ?, ?, ?)',
+                 (photo_id, user_id, year, mime_type, data))
+    return photo_url(photo_id)
