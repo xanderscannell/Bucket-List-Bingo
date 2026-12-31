@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
+import Foil from '../scratch/Foil.jsx';
 import { prefersReducedMotion } from '../useMedia.js';
 import styles from './Slip.module.css';
 
@@ -55,7 +56,10 @@ export default function Slip({ ref, label, origin, onAskClose, className = '', c
             }}
             onMouseDown={event => { if (event.target === dialog.current) onAskClose(); }}
         >
-            <div className={styles.content}>{children}</div>
+            <div className={styles.content}>
+                {children}
+                <Foil />
+            </div>
         </dialog>
     );
 }

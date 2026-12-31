@@ -30,7 +30,7 @@
 }
 
 /* The back of the paper: a little darker, and nothing on it */
-.back { transform: rotateY(180deg); background: #e6eae7; border-color: rgb(42 44 49 / 0.45); }
+.back { transform: rotateY(180deg); background: var(--back); border-color: color-mix(in srgb, var(--graphite) 45%, transparent); }
 
 .scissors { z-index: 200; opacity: 0; pointer-events: none; }
 .scissors svg { width: 130%; height: 130%; margin: -15%; overflow: visible; }

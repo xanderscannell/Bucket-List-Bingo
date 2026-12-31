@@ -1,4 +1,6 @@
 .prints {
+    position: relative;
+    z-index: 5; /* Photos keep their colors above the foil */
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 14px;
@@ -27,8 +29,8 @@
     max-height: none;
     padding: 12px;
     border: 0;
-    background: var(--graphite);
-    color: var(--paper);
+    background: #17181b;
+    color: #f4f6f3;
 }
 
 .viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }

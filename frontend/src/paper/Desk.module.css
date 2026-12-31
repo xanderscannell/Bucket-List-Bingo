@@ -3,7 +3,8 @@
     padding: clamp(10px, 3vw, 40px);
     /* Loose paper can stick out over the sheet, but mustn't make the page scroll sideways */
     overflow-x: clip;
-    background: var(--pencil);
+    isolation: isolate;
+    background: var(--desk, var(--pencil));
     transition: background-color 250ms var(--settle);
 }
 
@@ -12,8 +13,12 @@
     margin: 0 auto;
     padding: clamp(14px, 4vw, 44px) clamp(8px, 4vw, 44px);
     background: var(--paper);
-    box-shadow: var(--paper-shadow);
+    box-shadow: 0 0 0 3px var(--rim), var(--paper-shadow);
+    transition: background-color 250ms var(--settle);
 }
+
+/* Keeps the foil from showing past the ends of the page */
+:global([data-look='scratch']) .desk { clip-path: inset(0); }
 
 /* Room for the writing slip under the last row */
 .desk:has([data-writing]) { padding-bottom: 240px; }
@@ -24,5 +29,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .desk { transition: none; }
+    .desk, .sheet { transition: none; }
 }

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import './ink.css';
 
 // Hand-drawn animation runs at about 12 drawings a second
@@ -13,6 +13,13 @@ const BLEED = 20;
 export default memo(function Mark({
     strokes, width, height, drawn = true, duration = 600, delay = 0, stepped = true, firm = false, className = ''
 }) {
+    // Until it is first drawn a mark has no strokes at all, as a card has hundreds
+    const wasDrawn = useRef(drawn);
+    // Drawn from the start, and not touched since: nothing to animate
+    const isStill = useRef(drawn);
+    wasDrawn.current ||= drawn;
+    isStill.current &&= drawn;
+
     function startOf(index, total) {
         const time = (index / strokes.length) * total;
         return Math.round(stepped ? Math.floor(time / FRAME) * FRAME : time);
@@ -20,7 +27,7 @@ export default memo(function Mark({
 
     return (
         <svg
-            className={`mark ${drawn ? 'mark-drawn' : ''} ${firm ? 'mark-firm' : ''} ${className}`}
+            className={`mark ${drawn ? 'mark-drawn' : ''} ${firm ? 'mark-firm' : ''} ${isStill.current ? 'mark-still' : ''} ${className}`}
             viewBox={`${-BLEED} ${-BLEED} ${width + BLEED * 2} ${height + BLEED * 2}`}
             style={{
                 inset: `${(-BLEED / height) * 100}% ${(-BLEED / width) * 100}%`,
@@ -29,7 +36,7 @@ export default memo(function Mark({
             }}
             aria-hidden="true"
         >
-            {strokes.map((stroke, i) => (
+            {wasDrawn.current && strokes.map((stroke, i) => (
                 <path
                     key={i}
                     d={stroke.d}

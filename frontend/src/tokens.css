@@ -3,6 +3,9 @@
     --graphite: #2a2c31;
     --graphite-soft: #5b5f67;
     --rule: #c9d3d8;
+    --raised: #fdfefc; /* a loose piece of paper, on top of the sheet */
+    --back: #e6eae7; /* the back of the paper */
+    --rim: transparent;
 
     /* Shantell Sans has two voices: what people wrote, and what the app says */
     --voice-app: 'BNCE' 0, 'INFM' 0;
@@ -14,6 +17,26 @@
     --lift: cubic-bezier(0.3, 1.35, 0.5, 1);
     --paper-shadow: 0 2px 3px rgb(0 0 0 / 0.2), 0 14px 30px -8px rgb(0 0 0 / 0.35);
 }
+
+/* Scratch art: black coating over foil. White is what has been scratched off;
+   Foil.jsx turns it into rainbow. */
+[data-look='scratch'] {
+    color-scheme: dark;
+    --paper: #0d0d10;
+    --graphite: #fff;
+    --graphite-soft: #b9bac0;
+    --rule: #5a5b63;
+    --raised: #1d1e23;
+    --back: #2b2c33;
+    --desk: #2a2b31;
+    --pencil: #fff;
+    --on-pencil: #0d0d10;
+    --ring: #fff;
+    /* The coating never quite reaches the edge */
+    --rim: #fff;
+}
+
+[data-look='scratch'] body { overscroll-behavior: none; }
 
 *, *::before, *::after { box-sizing: border-box; }
 

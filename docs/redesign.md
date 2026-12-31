@@ -31,7 +31,10 @@ The current look (cream, kraft, terracotta, Caveat) goes. It is the stock versio
 - Players choose their pencil. Today the colour is a hash of the name, with four possibilities, so collisions are common. With more than six players, colours repeat and the name tells them apart.
 - Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1. Words also get a thin paper-coloured edge, which keeps both scribbles and rings off the letters.
 - Marigold is too light for text or thin lines on white (1.8:1). It fills areas, and graphite does the outlining.
-- Dark mode is black drawing paper with a white pencil, designed separately and not inverted.
+- Dark mode is scratch art: a black coating over rainbow foil. The last "pencil" is a toothpick, which switches this device to it; picking a pencil switches back. It is a choice of the person looking, so others still see your pencil color.
+  - `scratch/Foil.jsx` lays one sheet of foil over the page and multiplies it, so anything white shows as foil. In this look, "scratched off" is simply white.
+  - Photos and pencils sit above the foil and keep their colors.
+  - Words on scratched squares keep a patch of coating around them.
 
 ### Type
 
@@ -143,7 +146,7 @@ The site also has no accounts: anyone who can reach it can edit or delete any ca
 5. **Making a card**, including the shuffle.
 6. **Everyone.**
 7. **The year.**
-8. **Black paper, print, clean-up** of the old styles and views.
+8. **Print and clean-up.** The dark look is already done.
 
 If people will be filling in 2027 cards this week, do the years part of step 2 first.
 

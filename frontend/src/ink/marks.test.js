@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { grid, ring, scribble, tally } from './marks.js';
+import { grid, ring, scratch, scribble, tally } from './marks.js';
 
 test('a mark is the same every time for one seed, and different for another', () => {
     expect(scribble('sam-3', 100, 100)).toEqual(scribble('sam-3', 100, 100));
@@ -10,6 +10,7 @@ test('marks never contain broken coordinates', () => {
     for (let seed = 0; seed < 200; seed++) {
         const strokes = [
             ...scribble(seed, 100, 130),
+            ...scratch(seed, 100, 130),
             ...ring(seed, [50, 65], [450, 585], 40),
             ...tally(seed, 24, 40).strokes,
             ...grid(seed, 5, 5, 100, 130)

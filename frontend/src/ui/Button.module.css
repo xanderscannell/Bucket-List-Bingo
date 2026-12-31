@@ -31,7 +31,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .plain:hover:enabled { background: rgb(42 44 49 / 0.08); }
+    .plain:hover:enabled { background: color-mix(in srgb, var(--graphite) 10%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,7 @@
 .card { position: relative; }
-.ring { color: color-mix(in oklab, var(--pencil) 78%, black); }
+.ring { color: var(--ring, color-mix(in oklab, var(--pencil) 78%, black)); }
+/* Some coating is left on either side of the ring, to tell it from the scratched squares */
+:global([data-look='scratch'] .mark-drawn).ring { filter: drop-shadow(0 0 1.5px #0d0d10) drop-shadow(0 0 1.5px #0d0d10); }
 
 .squares {
     display: grid;
@@ -28,7 +30,7 @@
 .cut .free { outline: 2px solid var(--graphite); outline-offset: -1px; }
 
 .square { scroll-margin: 90px 0 210px; }
-.writing { background: #fff; box-shadow: inset 0 0 0 3px var(--pencil); }
+.writing { background: var(--raised); box-shadow: inset 0 0 0 3px var(--pencil); }
 .square:disabled, .free { color: inherit; cursor: default; }
 .square:focus-visible { outline-offset: -5px; z-index: 1; }
 .square > :global(.mark) { color: var(--pencil); }
@@ -54,6 +56,11 @@
     -webkit-line-clamp: 6;
     overflow: hidden;
     transition: transform 120ms var(--settle);
+}
+
+/* Scratches are brighter than pencil, so a patch of coating is left around the words */
+:global([data-look='scratch']) .done .text {
+    filter: drop-shadow(0 0 2px #0d0d10) drop-shadow(0 0 2px #0d0d10) drop-shadow(0 0 3px #0d0d10) drop-shadow(0 0 3px #0d0d10);
 }
 
 .square:active:enabled .text { transform: scale(0.95); }

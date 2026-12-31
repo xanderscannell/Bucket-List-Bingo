@@ -1,0 +1,23 @@
+.foil {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+/* Stays put while the page scrolls, so the colors move through the scratches */
+.fixed { position: fixed; }
+
+.rainbow, .glitter { position: absolute; inset: -60px; }
+
+/* All light enough to read as text on the coating */
+.rainbow {
+    background: repeating-linear-gradient(
+        118deg in oklab,
+        #ff9cc0 0, #ffb98a 90px, #ffe680 180px, #a9f5a0 270px, #7deaf5 360px, #a3bdff 450px, #dba4ff 540px, #ff9cc0 630px
+    );
+}
+
+.glitter { background-image: var(--glitter); background-size: 256px; }

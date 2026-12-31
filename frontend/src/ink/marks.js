@@ -11,7 +11,7 @@ function stroke(from, to, bow, width, opacity = 1) {
     const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
     const length = Math.hypot(dx, dy) || 1;
     const middle = [(from[0] + to[0]) / 2 - (dy / length) * bow, (from[1] + to[1]) / 2 + (dx / length) * bow];
-    return { d: `M${point(from)}Q${point(middle)} ${point(to)}`, width: round(width), opacity: Math.round(opacity * 100) / 100 };
+    return { d: `M${point(from)}Q${point(middle)} ${point(to)}`, width: round(width), opacity: Math.min(1, Math.round(opacity * 100) / 100) };
 }
 
 // Where a line crosses a w x h box, or null. The line passes `offset` from the
@@ -54,6 +54,17 @@ export function scribble(seed, w, h) {
     return [
         ...hatch(random, w, h, { angle, gap: 5.4, width: 5.2, opacity: 0.55, reach: [-4, 4] }),
         ...hatch(random, w, h, { angle: angle + random.between(0.2, 0.4), gap: 11, width: 4, opacity: 0.5, reach: [-14, 1] })
+    ];
+}
+
+// Scratches a w x h box off a coating: thinner and sharper than a pencil, and the
+// same everywhere, because it either comes off or it doesn't
+export function scratch(seed, w, h) {
+    const random = seededRandom(seed);
+    const angle = random.between(-1.0, -0.55);
+    return [
+        ...hatch(random, w, h, { angle, gap: 5.2, width: 2.7, opacity: 1, reach: [-6, 4] }),
+        ...hatch(random, w, h, { angle: angle + random.between(0.25, 0.5), gap: 13, width: 1.8, opacity: 1, reach: [-22, 3] })
     ];
 }
 

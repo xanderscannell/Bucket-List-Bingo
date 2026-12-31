@@ -4,6 +4,7 @@ import { useShowCard } from '../data/queries.js';
 import Prints from '../paper/Prints.jsx';
 import Slip from '../paper/Slip.jsx';
 import Button from '../ui/Button.jsx';
+import { useWords } from '../theme.js';
 import { compressImage, longDate, today } from '../utils.js';
 import styles from './SquareSlip.module.css';
 
@@ -35,6 +36,7 @@ function Story({ details }) {
 export default function SquareSlip({ card, index, canEdit, onClosed }) {
     const slip = useRef(null);
     const showCard = useShowCard();
+    const words = useWords();
     const done = card.markedCells.includes(index);
     // What was here when the slip was picked up. The card may be checked again meanwhile.
     const [saved] = useState(() => ({
@@ -117,7 +119,7 @@ export default function SquareSlip({ card, index, canEdit, onClosed }) {
                 <div className={styles.ask} role="alert">
                     <p>This also deletes {losses(saved)}, for good.</p>
                     <Button onClick={() => setAsking(null)}>Keep it</Button>
-                    <Button kind="quiet" disabled={Boolean(busy)} onClick={erase}>Rub it out</Button>
+                    <Button kind="quiet" disabled={Boolean(busy)} onClick={erase}>{words.unmark}</Button>
                 </div>
             );
         }
@@ -125,7 +127,7 @@ export default function SquareSlip({ card, index, canEdit, onClosed }) {
             <div className={styles.actions}>
                 {(!done || changed) && (
                     <Button kind="pencil" disabled={Boolean(busy)} onClick={save}>
-                        {busy === 'saving' ? 'Saving…' : done ? 'Save the story' : 'Color it in'}
+                        {busy === 'saving' ? 'Saving…' : done ? 'Save the story' : words.mark}
                     </Button>
                 )}
                 {done && (
@@ -134,7 +136,7 @@ export default function SquareSlip({ card, index, canEdit, onClosed }) {
                         disabled={Boolean(busy)}
                         onClick={() => (losses(saved) ? setAsking('erase') : erase())}
                     >
-                        Rub it out
+                        {words.unmark}
                     </Button>
                 )}
                 <Button kind="quiet" disabled={busy === 'saving'} onClick={askClose}>

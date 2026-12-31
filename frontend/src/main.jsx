@@ -5,13 +5,17 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import '@fontsource-variable/shantell-sans/full.css';
 import './tokens.css';
 import { queryClient } from './data/queries.js';
+import { showLook } from './theme.js';
+import { prepareGlitter } from './scratch/glitter.js';
 import { preparePaper } from './ink/tooth.js';
 import CardScreen from './screens/CardScreen.jsx';
 import Home from './screens/Home.jsx';
 import JoinScreen from './screens/JoinScreen.jsx';
 import SignedIn from './screens/SignedIn.jsx';
 
+showLook();
 preparePaper();
+prepareGlitter();
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

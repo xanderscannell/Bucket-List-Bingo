@@ -4,6 +4,7 @@ import { ITEM_COUNT } from '../bingo.js';
 import { useShowCard } from '../data/queries.js';
 import Card from '../screens/Card.jsx';
 import Button from '../ui/Button.jsx';
+import { useWords } from '../theme.js';
 import { prefersReducedMotion } from '../useMedia.js';
 import styles from './Maker.module.css';
 import Shuffle from './Shuffle.jsx';
@@ -32,6 +33,7 @@ function useSlide(table, note) {
 // It stays when the card comes into play, so that the changes are drawn.
 export default function Maker({ seed, card: latest, draft, canMake, canOpen, onOpen }) {
     const showCard = useShowCard();
+    const words = useWords();
     const shuffle = useRef(null);
     const table = useRef(null);
     const [writing, setWriting] = useState(null); // the index of a square, or null
@@ -94,7 +96,7 @@ export default function Maker({ seed, card: latest, draft, canMake, canOpen, onO
     const canOpenSquare = (done) => (making ? !stage : canOpen(done));
 
     function renderNote() {
-        if (justShuffled) return <p>You’re in play. When you’ve done something, tap its square to color it in.</p>;
+        if (justShuffled) return <p>You’re in play. When you’ve done something, tap its square to {words.markSentence}.</p>;
         if (!making) return null;
         if (stage) {
             return (

@@ -2,13 +2,14 @@
     --width: min(290px, 100%);
     --middle: calc((var(--column) + 0.5) * 20%);
     position: absolute;
-    z-index: 3;
+    z-index: 6; /* Above the pencils and the foil. It has its own foil. */
+    isolation: isolate;
     left: clamp(0%, calc(var(--middle) - var(--width) / 2), calc(100% - var(--width)));
     top: calc((var(--row) + 1) * 20% + 5px);
     width: var(--width);
     padding: 12px 14px 10px;
-    background: #fdfefc;
-    box-shadow: 0 2px 3px rgb(0 0 0 / 0.25), 0 18px 34px -10px rgb(0 0 0 / 0.5);
+    background: var(--raised);
+    box-shadow: inset 0 0 0 2px var(--rim), 0 2px 3px rgb(0 0 0 / 0.25), 0 18px 34px -10px rgb(0 0 0 / 0.5);
     animation: pick-up 220ms var(--lift);
     transition: left 260ms var(--settle), top 260ms var(--settle);
 }

@@ -24,6 +24,11 @@
     transition-delay: var(--draw);
 }
 
+/* Strokes that have only just been made start out invisible */
+@starting-style {
+    .mark-drawn:not(.mark-still) path { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .mark path {
         transition-delay: 0s;
