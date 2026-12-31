@@ -1,6 +1,6 @@
 from flask import Flask, abort, jsonify, request, send_from_directory
 from flask_cors import CORS
-from models import db, User, BingoData, Photo, Progress
+from models import COLORS, db, next_color, User, BingoData, Photo, Progress
 from config import Config
 from migrations import prepare_database
 from photos import delete_photos, photo_routes, save_photos
@@ -41,11 +41,17 @@ def get_all_users():
     users = User.query.all()
     return jsonify([user.to_dict() for user in users])
 
+def check_color(color):
+    if color not in COLORS:
+        abort(400, f"color must be one of {', '.join(COLORS)}")
+
 @app.route('/api/users', methods=['POST'])
 def create_user():
     """Create a user with their first card"""
     data = request.json
-    user = User(id=f'user_{uuid.uuid4().hex}', name=data['userName'])
+    color = data.get('color') or next_color(used for (used,) in db.session.query(User.color))
+    check_color(color)
+    user = User(id=f'user_{uuid.uuid4().hex}', name=data['userName'], color=color)
     db.session.add(user)
     progress = add_card(user, data['year'], data['items'])
     db.session.commit()
@@ -54,13 +60,23 @@ def create_user():
 @app.route('/api/users/<user_id>', methods=['GET'])
 def get_user(user_id):
     """Get a specific user"""
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
+    return jsonify(user.to_dict())
+
+@app.route('/api/users/<user_id>', methods=['PATCH'])
+def update_user(user_id):
+    """Change a user's color. Two users may have the same one."""
+    user = db.get_or_404(User, user_id)
+    color = request.json.get('color')
+    check_color(color)
+    user.color = color
+    db.session.commit()
     return jsonify(user.to_dict())
 
 @app.route('/api/users/<user_id>', methods=['DELETE'])
 def delete_user(user_id):
     """Delete a user and their cards from every year"""
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     Photo.query.filter_by(user_id=user_id).delete()
     db.session.delete(user)
     db.session.commit()
@@ -101,7 +117,7 @@ def get_card(user_id, year):
 def save_card(user_id, year):
     """Set the items on a card, creating the card if that year has none"""
     items = request.json['items']
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     progress = Progress.query.filter_by(user_id=user_id, year=year).first()
     if progress:
         progress.card.items = json.dumps(items)
@@ -203,6 +219,7 @@ def get_activity_feed():
             activities.append({
                 'userId': progress.user_id,
                 'userName': progress.user.name,
+                'color': progress.user.color,
                 'year': progress.year,
                 'itemText': items[int(index)],
                 'cellIndex': int(index),

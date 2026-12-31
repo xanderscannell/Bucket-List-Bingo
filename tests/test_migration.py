@@ -86,11 +86,15 @@ def test_cards_and_progress_survive(migrated):
     assert card('user_2')['markedCells'] == []
 
 
+def test_players_get_different_colors(migrated):
+    assert [user.color for user in User.query.order_by(User.id)] == ['tomato', 'cobalt']
+
+
 def test_a_second_year_fits(migrated):
     db.session.execute(db.text(
         "INSERT INTO bingo_data (user_id, items, year, user_name) VALUES ('user_1', '[]', 2027, 'Ann')"))
     db.session.commit()
-    assert User.query.get('user_1').to_dict()['years'] == [2026, 2027]
+    assert db.session.get(User, 'user_1').to_dict()['years'] == [2026, 2027]
 
 
 def test_migrating_again_changes_nothing(migrated, path):
@@ -102,7 +106,7 @@ def test_migrating_again_changes_nothing(migrated, path):
 def test_a_failure_leaves_the_database_alone(path, monkeypatch):
     def fail(conn):
         raise RuntimeError('boom')
-    monkeypatch.setattr(migrations, '_move_photos_out_of_the_cards', fail)
+    monkeypatch.setattr(migrations, '_give_every_player_a_color', fail)
     before = dump(path)
 
     app = Flask(__name__)
@@ -117,7 +121,7 @@ def test_a_failure_leaves_the_database_alone(path, monkeypatch):
 
 
 def test_rows_added_after_a_rollback_are_repaired(migrated):
-    """After a failed deploy the old code runs on the migrated database, and doesn't know progress.year"""
+    """After a failed deploy the old code runs on the migrated database, and leaves the new columns empty"""
     db.session.execute(db.text(f"INSERT INTO users (id, name, created_at) VALUES ('user_3', 'Cat', '{TIME}')"))
     db.session.execute(db.text(
         "INSERT INTO bingo_data (user_id, items, year, user_name) VALUES ('user_3', '[]', 2026, 'Cat')"))
@@ -127,6 +131,7 @@ def test_rows_added_after_a_rollback_are_repaired(migrated):
 
     migrations.prepare_database()
     assert card('user_3')['markedCells'] == [5]
+    assert card('user_3')['color'] == 'grass'
 
 
 def decode(url):

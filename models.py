@@ -4,11 +4,21 @@ import json
 
 db = SQLAlchemy()
 
+# The pencils a player can have, in the order they are given out
+COLORS = ['tomato', 'cobalt', 'grass', 'marigold', 'bubblegum', 'violet']
+
+def next_color(used):
+    """The color that the fewest players have"""
+    return min(COLORS, key=list(used).count)
+
 class User(db.Model):
     __tablename__ = 'users'
 
     id = db.Column(db.String(50), primary_key=True)
     name = db.Column(db.String(100), nullable=False)
+    # One of COLORS. Always set, except on rows added by a release from before
+    # players had a color; migrations.py fills those in.
+    color = db.Column(db.String(20), nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
     # Relationships
@@ -19,6 +29,7 @@ class User(db.Model):
         return {
             'id': self.id,
             'name': self.name,
+            'color': self.color,
             'years': sorted(card.year for card in self.bingo_data),
             'createdAt': self.created_at.isoformat()
         }
@@ -59,6 +70,7 @@ class Progress(db.Model):
         return {
             'userId': self.user_id,
             'userName': self.user.name,
+            'color': self.user.color,
             'year': self.year,
             'items': json.loads(self.card.items),
             'randomized': self.randomized,

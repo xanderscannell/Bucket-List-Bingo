@@ -16,7 +16,7 @@ from contextlib import closing
 from sqlalchemy.dialects import sqlite
 from sqlalchemy.schema import CreateTable
 
-from models import BingoData, Progress, db
+from models import BingoData, Progress, db, next_color
 from photos import MIME_TYPES, new_photo_id, parse_data_url, photo_url
 
 
@@ -30,6 +30,7 @@ def prepare_database():
             _allow_a_card_per_year(conn)
             _give_every_card_its_progress(conn)
             _move_photos_out_of_the_cards(conn)
+            _give_every_player_a_color(conn)
             conn.execute('COMMIT')
         except BaseException:
             conn.execute('ROLLBACK')
@@ -103,3 +104,12 @@ def _move_photo(conn, user_id, year, photo):
     conn.execute('INSERT INTO photos (id, user_id, year, mime_type, data) VALUES (?, ?, ?, ?, ?)',
                  (photo_id, user_id, year, mime_type, data))
     return photo_url(photo_id)
+
+
+def _give_every_player_a_color(conn):
+    if 'color' not in _columns(conn, 'users'):
+        conn.execute('ALTER TABLE users ADD COLUMN color VARCHAR(20)')
+    used = [color for (color,) in conn.execute('SELECT color FROM users WHERE color IS NOT NULL')]
+    for (user_id,) in conn.execute('SELECT id FROM users WHERE color IS NULL ORDER BY created_at, id').fetchall():
+        used.append(next_color(used))
+        conn.execute('UPDATE users SET color = ? WHERE id = ?', (used[-1], user_id))
