@@ -1,0 +1,150 @@
+# Redesign plan
+
+Status: proposal, nothing built yet. Written 2026-12-31.
+
+## The idea
+
+**The year starts in pencil, and living it colours it in.**
+
+A new card is a graphite drawing on white paper with no colour on it. Each player owns one coloured pencil. Finishing an item scribbles that square in with the player's colour, so by December a good year is a loud page and a quiet year is a pale one. Colour is the score.
+
+This keeps the boldness in one place. The app itself is only paper and graphite; every bit of colour on screen is something a person did, or whose card you are looking at.
+
+The current look (cream, kraft, terracotta, Caveat) goes. It is the stock version of "scrapbook".
+
+## Design language
+
+### Colour
+
+| Name | Hex | Job |
+| --- | --- | --- |
+| Drawing paper | `#F4F6F3` | Every sheet. A cool white, not cream |
+| Graphite | `#2A2C31` | All text, grid lines, controls |
+| Tomato | `#E23D28` | Player pencil |
+| Cobalt | `#2457D6` | Player pencil |
+| Grass | `#1F8A4C` | Player pencil |
+| Marigold | `#F2A900` | Player pencil |
+| Bubblegum | `#E0569B` | Player pencil |
+| Violet | `#7446C7` | Player pencil |
+
+- The desk behind the paper is filled with the colour of whoever's card is open. Moving from your card to a friend's changes the whole screen from cobalt to tomato.
+- Players choose their pencil. Today the colour is a hash of the name, with four possibilities, so collisions are common. With more than six players, colours repeat and the name tells them apart.
+- Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1.
+- Marigold is too light for text or thin lines on white (1.8:1). It fills areas, and graphite does the outlining.
+- Dark mode is black drawing paper with a white pencil, designed separately and not inverted.
+
+### Type
+
+One variable family, **Shantell Sans** (open licence, drawn from an artist's own marker lettering), in two voices. It has axes for bounce and informality as well as weight.
+
+| Voice | Setting | Used for |
+| --- | --- | --- |
+| People | Loose: bounce and informality up | Items, notes, names: whatever a person wrote |
+| App | Calm: both at zero | Buttons, dates, labels, help |
+
+You can always tell what a friend wrote from what the software says. The card's title is the one very large, very heavy piece of lettering.
+
+### Motion
+
+Two kinds of thing move, and each has its own physics:
+
+| | Drawn things | Paper things |
+| --- | --- | --- |
+| What | Scribbles, circles, lines, tallies, lettering | Cards, photos, sheets, cut squares |
+| How | Appear along the stroke, in steps of about 12 per second, like hand-drawn animation | Smooth, with weight: springs, a slight tilt, a settle |
+| Never | Fade in or scale up | Glow, blur, float |
+
+The stepped frame rate is what should keep this from feeling like software. Smooth easing on a pencil line looks digital.
+
+Where the energy goes:
+
+| Moment | How often | Motion |
+| --- | --- | --- |
+| Shuffle a new card | Once a year | Full show: the card is cut into squares, tossed, and laid back down |
+| Bingo | Up to 12 a year | The pencil strikes through all five squares in one stroke, then the player writes the count |
+| Finish an item | Up to 24 a year | The square scribbles in |
+| Switch cards, open a square | Daily | Quick paper move, under 300ms |
+| Navigate, type, scroll | Constantly | None |
+
+No confetti, and nothing moves by itself while you read. With reduced motion on, marks simply appear finished.
+
+### Avoiding kitsch
+
+No fake wood, torn edges, coffee stains, pushpins, spiral binding or curled corners. Paper is flat colour plus a little grain. Hand-drawn wobble goes on marks people make, not on every button and border.
+
+## Screens
+
+Five views and a fullscreen modal become three places and one ritual.
+
+**1. My card** (home). The card is nearly the whole screen. Tapping a square lifts it into a sheet with its story, date and photos.
+
+```
+desk in player's colour
++--------------------------+
+| Sam's 2027               |
+| +----+----+----+----+----+
+| |    |////|    |    |    |
+| +----+----+----+----+----+
+| |    |    |////|    |////|
+| +----+----+----+----+----+
+| |    |    |FREE|    |    |
++--------------------------+
+  My card   Everyone   Year
+```
+
+**2. Everyone.** All the cards laid out on one desk. Replaces Overview, Switch User and the fullscreen card. Standings are pencil tally marks beside each name, and because colour is the score you can see who is ahead before reading them. Open a card and it comes to you.
+
+**3. The year.** Replaces the activity feed: finished items by month, with photos as the main event. It is worth opening in December, not just the day after someone posts.
+
+**Making a card.** Replaces the 24-field form. You write straight into the blank grid, it saves as you go, and suggestions are there if you get stuck. When all 24 are filled, you cut it up and shuffle.
+
+On phones, squares are taller than they are wide. The longest item on the real cards is 43 characters, which does not fit legibly in a 67px square.
+
+## Architecture
+
+```
+frontend/src/
+  ink/        Marks: scribble, strike, circle, tally. Path generators plus one <Mark> component
+  paper/      Surfaces: Desk, Sheet, Square, Photo. Tilt, layering, springs
+  ui/         Button, Field, Dialog, Tabs. Quiet and accessible
+  data/       API calls and queries
+  screens/    Card, Everyone, Year, MakeCard
+  bingo.js    Stays: the rules and their tests
+  tokens.css
+```
+
+**`ink/` is the core.** Each mark is generated from a seed made of the player and the square, so your scribble looks the same on every visit and on everyone's screen, and no two are alike. A generator is a plain function from seed and size to an SVG path, so it can be tested, and it also works in print. We write it ourselves: Rough.js makes a well-known generic sketchy look, and here the marks are the whole identity.
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Drawing | SVG strokes, no canvas or WebGL | Sharp at any size, prints, 25 squares is a small job |
+| Paper movement | Motion | Springs, drag, and a card moving between screens |
+| Data | TanStack Query | Screens can only flow into each other if their data is already there. Also lets friends' marks show up while you watch |
+| Navigation | React Router | The phone's Back button works, and a card gets a link you can send. Flask needs a fallback route |
+| Styles | CSS Modules plus tokens | Replaces the single 2,200-line file. No Tailwind or component kit: they would bring a look we then fight |
+| Dialogs | Native `<dialog>` | Replaces the hand-made modals and every `alert()` and `confirm()` |
+| Language | JavaScript, as now | TypeScript can come later |
+
+## Backend changes this needs
+
+1. **More than one year per player.** `bingo_data` and `progress` allow one row per user, so a player cannot have both a 2026 and a 2027 card. Today the only way to get a 2027 card is to delete the old one or create a second user. This matters now: it is December 31.
+2. **Photos out of the card data.** Photos are base64 text inside `progress`. Every card load downloads that player's full photos, and Overview downloads everyone's. Photos need their own URLs, with thumbnails, before a photo-led Year screen or smooth transitions are realistic.
+3. **Save one square at a time.** Marking an item sends the whole list of marked squares, so two devices can overwrite each other.
+4. **Pencil colour** on the player.
+
+The site also has no accounts: anyone who can reach it can edit or delete any card. The redesign does not depend on fixing that, but inviting friends beyond the family does.
+
+## Order of work
+
+1. **One square.** A throwaway page with a single square that scribbles in, one row that gets struck through, both type voices, and the six pencils. Judged on a real phone. Everything else depends on this feeling like a pencil and staying smooth, and it is cheap to redo here.
+2. **Years and photos.** The backend changes above, with a migration tested on a copy of the live database.
+3. **Foundation.** Tokens, `ink/`, `paper/`, routing, data.
+4. **My card**, including the square sheet and the bingo strike.
+5. **Making a card**, including the shuffle.
+6. **Everyone.**
+7. **The year.**
+8. **Black paper, print, clean-up** of the old styles and views.
+
+If people will be filling in 2027 cards this week, do the years part of step 2 first.
+
+Steps 3 to 8 stay on a `redesign` branch, because a push to `master` deploys. Steps 4 to 6 are the smallest version worth releasing.
