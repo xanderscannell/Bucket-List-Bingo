@@ -1,0 +1,37 @@
+.prints {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    text-align: center;
+}
+
+.print {
+    display: block;
+    width: 100%;
+    padding: 7px;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 5px 12px -4px rgb(0 0 0 / 0.3);
+    cursor: zoom-in;
+}
+
+.print img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+.viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 12px;
+    border: 0;
+    background: var(--graphite);
+    color: var(--paper);
+}
+
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+.viewer img { width: 100%; height: 100%; object-fit: contain; }
+.viewerButtons { display: flex; justify-content: center; gap: 12px; }
+.viewerButtons button { border-color: currentColor; outline-color: currentColor; }

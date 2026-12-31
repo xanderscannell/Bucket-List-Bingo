@@ -1,0 +1,44 @@
+:root {
+    --paper: #f4f6f3;
+    --graphite: #2a2c31;
+    --graphite-soft: #5b5f67;
+    --rule: #c9d3d8;
+
+    /* Shantell Sans has two voices: what people wrote, and what the app says */
+    --voice-app: 'BNCE' 0, 'INFM' 0;
+    --voice-people: 'BNCE' 18, 'INFM' 60;
+    --voice-title: 'BNCE' 45, 'INFM' 70;
+
+    /* Paper has weight: it settles, with a little overshoot when picked up */
+    --settle: cubic-bezier(0.23, 1, 0.32, 1);
+    --lift: cubic-bezier(0.3, 1.35, 0.5, 1);
+    --paper-shadow: 0 2px 3px rgb(0 0 0 / 0.2), 0 14px 30px -8px rgb(0 0 0 / 0.35);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--graphite);
+    font: 500 1rem/1.45 'Shantell Sans Variable', 'Comic Sans MS', sans-serif;
+    font-variation-settings: var(--voice-app);
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, p { margin: 0; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+button, input, textarea { font: inherit; font-variation-settings: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--graphite); outline-offset: 3px; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

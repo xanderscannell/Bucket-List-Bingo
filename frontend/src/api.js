@@ -31,6 +31,7 @@ export const createDeviceLink = (userId) => request(`/users/${userId}/device-lin
 export const getUsers = () => request('/users');
 export const getUser = (userId) => request(`/users/${userId}`);
 export const createUser = (bingoData) => request('/users', 'POST', bingoData);
+export const changeColor = (userId, color) => request(`/users/${userId}`, 'PATCH', { color });
 export const deleteUser = (userId) => request(`/users/${userId}`, 'DELETE');
 
 export const getCards = (year) => request(`/cards?year=${year}`);

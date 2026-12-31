@@ -1,11 +1,31 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
-import SignIn from './components/SignIn.jsx';
-import './styles.css';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import '@fontsource-variable/shantell-sans/full.css';
+import './tokens.css';
+import { queryClient } from './data/queries.js';
+import { preparePaper } from './ink/tooth.js';
+import CardScreen from './screens/CardScreen.jsx';
+import Home from './screens/Home.jsx';
+import JoinScreen from './screens/JoinScreen.jsx';
+import SignedIn from './screens/SignedIn.jsx';
+
+preparePaper();
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>
-        <SignIn>{session => <App session={session} />}</SignIn>
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/join" element={<JoinScreen />} />
+                    <Route element={<SignedIn />}>
+                        <Route index element={<Home />} />
+                        <Route path="/cards/:userId/:year" element={<CardScreen />} />
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </Route>
+                </Routes>
+            </BrowserRouter>
+        </QueryClientProvider>
     </StrictMode>
 );

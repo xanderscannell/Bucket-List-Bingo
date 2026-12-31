@@ -1,0 +1,39 @@
+.button {
+    min-height: 44px;
+    padding: 6px 18px;
+    border: 2px solid var(--graphite);
+    border-radius: 6px;
+    background: none;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms var(--settle);
+}
+
+.button:active { transform: scale(0.97); }
+.button:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+.pencil {
+    min-height: 54px;
+    padding-inline: 26px;
+    border-color: transparent;
+    background: var(--pencil);
+    color: var(--on-pencil);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.quiet {
+    padding-inline: 6px;
+    border-color: transparent;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .plain:hover:enabled { background: rgb(42 44 49 / 0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button { transition: none; }
+}

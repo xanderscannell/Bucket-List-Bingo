@@ -1,0 +1,55 @@
+.layout { display: grid; gap: 18px; }
+
+.item {
+    font-size: clamp(1.7rem, 7vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    font-variation-settings: var(--voice-people);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    outline: none;
+}
+
+.field { display: grid; justify-items: start; gap: 4px; font-weight: 650; }
+
+.field input {
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 2px solid var(--graphite);
+    border-radius: 6px;
+    background: none;
+}
+
+/* Writing paper */
+.lines, .story {
+    --line: 2.05rem;
+    width: 100%;
+    border: 0;
+    background: repeating-linear-gradient(transparent 0 calc(var(--line) - 2px), var(--rule) 0 var(--line)) local;
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: var(--line);
+    font-variation-settings: var(--voice-people);
+}
+
+.lines { padding: 0 4px; border-radius: 0; resize: none; field-sizing: content; min-height: calc(var(--line) * 3); }
+.lines:focus-visible { outline-offset: 5px; }
+.story { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.add {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 6px 18px;
+    border: 2px dashed var(--graphite);
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.add:focus-within { outline: 3px solid var(--graphite); outline-offset: 3px; }
+.actions, .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ask p { flex-basis: 100%; font-weight: 650; }

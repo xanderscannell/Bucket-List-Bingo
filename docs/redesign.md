@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: step 1 is built as a study page (`frontend/study.html`), waiting for a verdict on a real phone. Written 2026-12-31.
+Status: steps 1 to 4 are done on the `redesign` branch. Next is making a card (step 5). Written 2026-12-31.
 
 ## The idea
 
@@ -146,5 +146,12 @@ The site also has no accounts: anyone who can reach it can edit or delete any ca
 8. **Black paper, print, clean-up** of the old styles and views.
 
 If people will be filling in 2027 cards this week, do the years part of step 2 first.
+
+What differs from the plan so far:
+
+- The old views were removed in step 3 instead of step 8. `master` still has them, for reference.
+- Motion isn't installed yet. The slip that lifts off a square is a plain browser animation; the shuffle or the Everyone screen will probably need Motion.
+- Shuffling works but has no show yet. That belongs to step 5.
+- Everyone (step 6) also has to cover what Players does today: inviting and deleting players, getting links, adding a device, and signing out.
 
 Steps 3 to 8 stay on a `redesign` branch, because a push to `master` deploys. Steps 4 to 6 are the smallest version worth releasing.
