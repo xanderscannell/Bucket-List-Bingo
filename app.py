@@ -21,11 +21,11 @@ def validate_database_schema():
     Validate that the database schema is up to date.
     Prevents app from starting with an outdated schema.
     """
-    db_path = os.path.join('instance', 'bingo.db')
+    db_path = db.engine.url.database
 
     # If database doesn't exist yet, it will be created with correct schema
     if not os.path.exists(db_path):
-        print("No existing database found - will create with current schema")
+        print(f"No existing database at {db_path} - will create with current schema")
         return True
 
     # Check if progress table has cell_details column
@@ -43,7 +43,7 @@ def validate_database_schema():
         print("="*70)
         print("\nThe 'progress' table is missing the 'cell_details' column.")
         print("\nTo fix this, run one of the following migration scripts:")
-        print("  1. python migrate_add_cell_details.py")
+        print(f"  1. python migrate_add_cell_details.py {db_path}")
         print("  2. python migrate_legacy_database.py")
         print("\nThe application will not start until the database is migrated.")
         print("="*70 + "\n")
@@ -67,6 +67,12 @@ def index():
     return send_from_directory('static', 'index.html')
 
 # API Routes
+
+@app.route('/api/health', methods=['GET'])
+def health():
+    """Report whether the app can read its database"""
+    db.session.query(User.id).first()
+    return jsonify({'status': 'ok'})
 
 @app.route('/api/users', methods=['GET'])
 def get_all_users():
@@ -293,4 +299,5 @@ def get_activity_feed():
     return jsonify(activities)
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    debug = os.environ.get('FLASK_DEBUG') == '1'
+    app.run(debug=debug, host='0.0.0.0', port=5000)

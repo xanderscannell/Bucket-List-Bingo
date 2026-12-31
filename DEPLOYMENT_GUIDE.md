@@ -1,5 +1,7 @@
 # Bucket List Bingo - Deployment Guide
 
+> For the current Docker and GitHub Actions deployment, see [deploy/README.md](deploy/README.md). This guide covers the older manual process.
+
 ## Overview
 
 This guide ensures safe deployment of Bucket List Bingo with photo upload support, preventing data corruption issues.

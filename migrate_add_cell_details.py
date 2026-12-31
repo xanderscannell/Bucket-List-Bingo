@@ -5,9 +5,10 @@ Run this once to update your existing database
 
 import sqlite3
 import os
+import sys
 
-# Get the database path
-db_path = os.path.join('instance', 'bingo.db')
+# Get the database path (pass it as an argument if it isn't the default)
+db_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join('instance', 'bingo.db')
 
 if not os.path.exists(db_path):
     print(f"Database not found at {db_path}")
