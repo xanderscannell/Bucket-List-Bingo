@@ -6,6 +6,7 @@ A family-friendly bucket list bingo application with Flask backend for multi-dev
 
 - 🎯 **Create Custom Bingo Cards** - Add 24 personalized bucket list items
 - 🎲 **Visual Randomizer** - Fun animated randomization of your bingo card
+- 📅 **A Card per Year** - Start a new card each year and keep the old ones
 - 👥 **Multi-User Support** - Create and manage multiple users/family members
 - 📸 **Completion Details** - Add photos, dates, and stories to completed items
   - Upload multiple photos per item
@@ -138,7 +139,9 @@ To make this accessible from anywhere (not just your local network), you can dep
 ```
 bucket_list_bingo/
 ├── app.py                        # Flask application with API endpoints
-├── models.py                     # Database models (Users, BingoData, Progress)
+├── models.py                     # Database models (Users, BingoData, Progress, Photos)
+├── photos.py                     # Storing and serving photos
+├── validation.py                 # Checks on API requests
 ├── config.py                     # Configuration settings
 ├── requirements.txt              # Python dependencies
 ├── README.md                     # This file
