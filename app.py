@@ -1,10 +1,12 @@
 from flask import Flask, abort, jsonify, request, send_from_directory
 from flask_cors import CORS
+from sqlalchemy.orm import contains_eager
 from werkzeug.exceptions import HTTPException
 from models import COLORS, db, next_color, User, BingoData, Photo, Progress
 from config import Config
 from migrations import prepare_database
 from photos import delete_photos, photo_routes, save_photos
+from validation import clean_items, clean_name, clean_square, clean_year, ITEM_COUNT, json_body
 import json
 import os
 import random
@@ -61,15 +63,19 @@ def check_color(color):
 
 @app.route('/api/users', methods=['POST'])
 def create_user():
-    """Create a user with their first card"""
-    data = request.json
+    """Create a user, with their first card if there is a year"""
+    data = json_body()
+    name = clean_name(data.get('userName'))
     color = data.get('color') or next_color(used for (used,) in db.session.query(User.color))
     check_color(color)
-    user = User(id=f'user_{uuid.uuid4().hex}', name=data['userName'], color=color)
+    user = User(id=f'user_{uuid.uuid4().hex}', name=name, color=color)
     db.session.add(user)
-    progress = add_card(user, data['year'], data['items'])
+    card = None
+    if 'year' in data:
+        items = clean_items(data.get('items', [''] * ITEM_COUNT))
+        card = add_card(user, clean_year(data['year']), items)
     db.session.commit()
-    return jsonify({'user': user.to_dict(), 'card': progress.to_dict()}), 201
+    return jsonify({'user': user.to_dict(), 'card': card and card.to_dict()}), 201
 
 @app.route('/api/users/<user_id>', methods=['GET'])
 def get_user(user_id):
@@ -81,7 +87,7 @@ def get_user(user_id):
 def update_user(user_id):
     """Change a user's color. Two users may have the same one."""
     user = db.get_or_404(User, user_id)
-    color = request.json.get('color')
+    color = json_body().get('color')
     check_color(color)
     user.color = color
     db.session.commit()
@@ -95,6 +101,17 @@ def delete_user(user_id):
     db.session.delete(user)
     db.session.commit()
     return '', 204
+
+@app.route('/api/cards', methods=['GET'])
+def get_cards():
+    """Everyone's cards for ?year="""
+    year = request.args.get('year', type=int)
+    if year is None:
+        abort(400, 'year is required, as in /api/cards?year=2027')
+    cards = (Progress.query.filter_by(year=year).join(Progress.card).join(Progress.user)
+             .options(contains_eager(Progress.card), contains_eager(Progress.user))
+             .order_by(User.created_at, User.id))
+    return jsonify([card.to_dict() for card in cards])
 
 CARD_URL = '/api/users/<user_id>/cards/<int:year>'
 
@@ -113,6 +130,12 @@ def lock_progress_or_404(user_id, year):
 
 def clear_progress(progress):
     progress.marked_cells = json.dumps([])
+    progress.cell_details = json.dumps({})
+    Photo.query.filter_by(user_id=progress.user_id, year=progress.year).delete()
+
+def check_square(index):
+    if index >= ITEM_COUNT:
+        abort(404, f'Squares are numbered 0 to {ITEM_COUNT - 1}')
 
 def add_card(user, year, items):
     """Give a user a new card. The caller commits."""
@@ -129,11 +152,18 @@ def get_card(user_id, year):
 
 @app.route(CARD_URL, methods=['PUT'])
 def save_card(user_id, year):
-    """Set the items on a card, creating the card if that year has none"""
-    items = request.json['items']
+    """Set the items on a card, creating the card if that year has none.
+
+    Until it is shuffled a card can be a draft, with empty strings for the
+    items that aren't written yet.
+    """
+    clean_year(year)
+    items = clean_items(json_body().get('items'))
     user = db.get_or_404(User, user_id)
     progress = Progress.query.filter_by(user_id=user_id, year=year).first()
     if progress:
+        if progress.randomized and not all(items):
+            abort(400, 'A shuffled card needs all its items')
         progress.card.items = json.dumps(items)
         progress.updated_at = datetime.now(timezone.utc)
     else:
@@ -158,14 +188,17 @@ def shuffle_card(user_id, year):
     A client that has animated its own shuffle can send the resulting `items`.
     `again` allows another shuffle, which clears the progress.
     """
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     progress = lock_progress_or_404(user_id, year)
     if progress.randomized and not data.get('again'):
         abort(409, 'This card has already been shuffled')
 
     items = json.loads(progress.card.items)
+    if not all(items):
+        abort(409, f'Write all {ITEM_COUNT} items before shuffling this card')
     shuffled = data.get('items') or random.sample(items, len(items))
-    if sorted(shuffled) != sorted(items):
+    is_texts = isinstance(shuffled, list) and all(isinstance(item, str) for item in shuffled)
+    if not is_texts or sorted(shuffled) != sorted(items):
         abort(400, 'items must be the items of this card in another order')
 
     progress.card.items = json.dumps(shuffled)
@@ -176,7 +209,7 @@ def shuffle_card(user_id, year):
 
 @app.route(CARD_URL + '/reset', methods=['POST'])
 def reset_progress(user_id, year):
-    """Unmark every square"""
+    """Unmark every square and delete all dates, notes and photos"""
     progress = lock_progress_or_404(user_id, year)
     clear_progress(progress)
     db.session.commit()
@@ -188,18 +221,15 @@ def save_square(user_id, year, index):
 
     `index` is the item's place in `items` (0-23), not its place on the grid.
     """
-    data = request.json
+    check_square(index)
+    square = clean_square(json_body())
     progress = lock_progress_or_404(user_id, year)
     if not progress.randomized:
         abort(409, 'Shuffle this card before completing squares')
 
     details = json.loads(progress.cell_details or '{}')
     current = details.get(str(index), {}).get('photos', [])
-    details[str(index)] = {
-        'photos': save_photos(user_id, year, data.get('photos', []), current),
-        'date': data.get('date'),
-        'notes': data.get('notes', '')
-    }
+    details[str(index)] = {**square, 'photos': save_photos(user_id, year, square['photos'], current)}
     progress.cell_details = json.dumps(details)
     progress.marked_cells = json.dumps(sorted({*json.loads(progress.marked_cells or '[]'), index}))
     db.session.commit()
@@ -208,6 +238,7 @@ def save_square(user_id, year, index):
 @app.route(CARD_URL + '/squares/<int:index>', methods=['DELETE'])
 def unmark_square(user_id, year, index):
     """Unmark a square and delete its date, notes and photos"""
+    check_square(index)
     progress = lock_progress_or_404(user_id, year)
     details = json.loads(progress.cell_details or '{}')
     delete_photos(details.pop(str(index), {}).get('photos', []))
@@ -219,14 +250,15 @@ def unmark_square(user_id, year, index):
 @app.route('/api/activity/feed', methods=['GET'])
 def get_activity_feed():
     """Every completion of every user, newest first. ?year= limits it to one year's cards."""
-    query = Progress.query.join(Progress.card).join(Progress.user)
+    query = Progress.query.join(Progress.card).join(Progress.user).options(
+        contains_eager(Progress.card), contains_eager(Progress.user))
     if year := request.args.get('year', type=int):
         query = query.filter(Progress.year == year)
 
     activities = []
     for progress in query:
         items = json.loads(progress.card.items)
-        for index, details in json.loads(progress.cell_details or '{}').items():
+        for index, details in progress.completed_squares().items():
             if not details.get('date'):
                 continue
             photos = details.get('photos', [])

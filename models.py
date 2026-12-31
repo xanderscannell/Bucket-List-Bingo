@@ -65,17 +65,29 @@ class Progress(db.Model):
         viewonly=True
     )
 
+    def completed_squares(self):
+        """The details of the marked squares, by item index. Some have no details.
+
+        Before resetting a card also cleared the details, it left them on
+        squares that are no longer marked. Those are not shown.
+        """
+        marked = json.loads(self.marked_cells or '[]')
+        details = json.loads(self.cell_details or '{}')
+        return {index: square for index, square in details.items() if int(index) in marked}
+
     def to_dict(self):
         """The whole card: its items as well as its progress"""
+        items = json.loads(self.card.items)
         return {
             'userId': self.user_id,
             'userName': self.user.name,
             'color': self.user.color,
             'year': self.year,
-            'items': json.loads(self.card.items),
+            'items': items,
+            'draft': not all(items),
             'randomized': self.randomized,
             'markedCells': json.loads(self.marked_cells or '[]'),
-            'cellDetails': json.loads(self.cell_details or '{}'),
+            'cellDetails': self.completed_squares(),
             'updatedAt': self.updated_at.isoformat()
         }
 

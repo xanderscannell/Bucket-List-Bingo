@@ -19,6 +19,7 @@ export const getUser = (userId) => request(`/users/${userId}`);
 export const createUser = (bingoData) => request('/users', 'POST', bingoData);
 export const deleteUser = (userId) => request(`/users/${userId}`, 'DELETE');
 
+export const getCards = (year) => request(`/cards?year=${year}`);
 export const getCard = (userId, year) => request(cardPath(userId, year));
 export const saveCard = (userId, year, items) => request(cardPath(userId, year), 'PUT', { items });
 export const deleteCard = (userId, year) => request(cardPath(userId, year), 'DELETE');

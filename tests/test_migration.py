@@ -50,7 +50,7 @@ def path(tmp_path):
                          (user_id, json.dumps(ITEMS), name))
         # Bob has no progress row, which the old code allowed
         conn.execute('INSERT INTO progress (user_id, marked_cells, randomized, updated_at, cell_details) '
-                     'VALUES (?, ?, 1, ?, ?)', ('user_1', '[3, 7]', TIME, json.dumps(DETAILS)))
+                     'VALUES (?, ?, 1, ?, ?)', ('user_1', '[3, 7, 9]', TIME, json.dumps(DETAILS)))
     return path
 
 
@@ -78,7 +78,7 @@ def card(user_id, year=2026):
 def test_cards_and_progress_survive(migrated):
     ann = card('user_1')
     assert ann['items'] == ITEMS
-    assert ann['markedCells'] == [3, 7]
+    assert ann['markedCells'] == [3, 7, 9]
     without_photos = {index: {**square, 'photos': None} for index, square in DETAILS.items()}
     assert {index: {**square, 'photos': None} for index, square in ann['cellDetails'].items()} == without_photos
     assert ann['randomized'] is True

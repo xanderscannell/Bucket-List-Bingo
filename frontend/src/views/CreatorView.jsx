@@ -34,7 +34,7 @@ export default function CreatorView({ active, userName, years, onCreate, renderD
                     {!userName && (
                         <div className="form-section">
                             <label htmlFor="userName">Name</label>
-                            <input type="text" id="userName" name="userName" placeholder="Enter your name" required />
+                            <input type="text" id="userName" name="userName" placeholder="Enter your name" pattern=".*\S.*" maxLength={100} required />
                         </div>
                     )}
 
@@ -56,6 +56,8 @@ export default function CreatorView({ active, userName, years, onCreate, renderD
                                         id={`item${i + 1}`}
                                         name="item"
                                         placeholder={placeholder}
+                                        pattern=".*\S.*"
+                                        maxLength={200}
                                         required
                                     />
                                 </div>

@@ -10,17 +10,14 @@ import { defaultYear } from '../years.js';
 const MEDALS = ['🥇', '🥈', '🥉'];
 const AVATAR_COLORS = ['var(--terracotta)', 'var(--sage)', 'var(--golden)', 'var(--dusty-rose)'];
 
-async function fetchCards(users, year) {
-    const withCard = users.filter(user => user.years.includes(year));
-    return Promise.all(withCard.map(async user => {
-        const card = await api.getCard(user.id, year);
-        return {
-            user,
-            data: card,
-            progress: card,
-            completed: card.markedCells.length,
-            bingos: countBingos(card.markedCells)
-        };
+async function fetchCards(year) {
+    const cards = year ? await api.getCards(year) : [];
+    return cards.map(card => ({
+        user: { id: card.userId, name: card.userName },
+        data: card,
+        progress: card,
+        completed: card.markedCells.length,
+        bingos: countBingos(card.markedCells)
     }));
 }
 
@@ -115,7 +112,7 @@ export default function OverviewView({ onOpenCard, onCreate }) {
         if (!users) return;
         let isCurrent = true;
         setCards(null);
-        fetchCards(users, year).then(loaded => { if (isCurrent) setCards(loaded); }, handleError);
+        fetchCards(year).then(loaded => { if (isCurrent) setCards(loaded); }, handleError);
         return () => { isCurrent = false; };
     }, [users, year]);
 

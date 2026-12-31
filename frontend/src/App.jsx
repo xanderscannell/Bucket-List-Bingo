@@ -224,7 +224,7 @@ export default function App() {
     }
 
     async function resetProgress() {
-        if (!currentUserId || !confirm('Are you sure you want to reset all your progress?')) return;
+        if (!currentUserId || !confirm('Are you sure you want to reset all your progress? This will also delete the photos and notes.')) return;
         try {
             await bingo.resetProgress();
         } catch (error) {
