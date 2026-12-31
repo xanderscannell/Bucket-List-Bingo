@@ -15,9 +15,9 @@ jobs:
     env:
       BINGO_DATA_DIR: ${{ github.workspace }}/data
     steps:
+      # Don't set persist-credentials: false. It makes checkout fail, because
+      # .context is a submodule with no URL.
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
 
       - name: Build and start the container
         run: |
