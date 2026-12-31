@@ -1,4 +1,4 @@
-/* The pencils stand in the bottom edge of the sheet, which cuts them off */
+/* The pencils stand in the bottom edge of the sheet, and are cut off there */
 .pencils {
     display: flex;
     justify-content: center;
@@ -6,6 +6,7 @@
     margin: 18px 0 calc(-1 * clamp(14px, 4vw, 44px));
     padding: 0;
     border: 0;
+    clip-path: inset(-20px -20px 0);
 }
 
 .pencil { position: relative; width: 44px; height: 112px; cursor: pointer; }

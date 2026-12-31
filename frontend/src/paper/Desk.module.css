@@ -1,6 +1,8 @@
 .desk {
     min-height: 100dvh;
     padding: clamp(10px, 3vw, 40px);
+    /* Loose paper can stick out over the sheet, but mustn't make the page scroll sideways */
+    overflow-x: clip;
     background: var(--pencil);
     transition: background-color 250ms var(--settle);
 }
@@ -9,12 +11,14 @@
     max-width: 780px;
     margin: 0 auto;
     padding: clamp(14px, 4vw, 44px) clamp(8px, 4vw, 44px);
-    overflow: clip; /* hidden would let scrollIntoView move the sheet's contents */
     background: var(--paper);
     box-shadow: var(--paper-shadow);
 }
 
-/* Room to scroll the last row above a phone's keyboard */
+/* Room for the writing slip under the last row */
+.desk:has([data-writing]) { padding-bottom: 240px; }
+
+/* And to scroll that row above a phone's keyboard */
 @media (pointer: coarse) {
     .desk:has([data-writing]) { padding-bottom: 50vh; }
 }
