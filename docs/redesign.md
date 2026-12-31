@@ -46,6 +46,8 @@ Everything on the sheet is in one of two inks, and both looks share the split. `
 
 Hand is the player's name in the title, the tally, the shading of finished squares, the ring around a bingo, and the main button. Everything else is print, including the year, the grid and the words in the squares: 24 colored items would drown out the finished ones. Marigold is too light for letters and thin lines (1.8:1), so those use a darker one, `#b87c00` (3.3:1).
 
+The name is drawn in bubble letters: a pen outline, then one zigzag bouncing from edge to edge down each part of a letter. `lettering/` traces the letters of our own font and makes real strokes from them, so no two letters repeat, any name works, and the name is written again when the player picks up another pencil. The style comes from Cabin Sketch.
+
 ### Type
 
 One variable family, **Shantell Sans** (open licence, drawn from an artist's own marker lettering), in two voices. It has axes for bounce and informality as well as weight.

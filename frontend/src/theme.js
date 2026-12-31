@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { prepareGlitter } from './scratch/glitter.js';
 
 // How this device shows the app: 'paper', or 'scratch' for scratch art, the dark
 // look. It is a choice of the person looking, so it isn't part of their player.
@@ -14,7 +15,14 @@ function read() {
     }
 }
 
+let hasGlitter = false;
+
 export function showLook() {
+    // It takes a while to make, so only when it is going to be seen
+    if (look === 'scratch' && !hasGlitter) {
+        prepareGlitter();
+        hasGlitter = true;
+    }
     document.documentElement.dataset.look = look;
 }
 

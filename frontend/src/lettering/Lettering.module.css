@@ -1,0 +1,14 @@
+.word { position: relative; display: inline-block; line-height: 1; }
+.letters { color: transparent; white-space: pre; }
+
+/* As high as the font's own line, which is centred on the text's. No transform:
+   that would lift the marks out from under the foil. */
+.drawing {
+    position: absolute;
+    top: calc(50% - var(--height) / 2);
+    width: var(--width);
+    height: var(--height);
+}
+
+/* Lines this thin only get blurred by the grain of the paper */
+.drawing .fine { mask: none; }

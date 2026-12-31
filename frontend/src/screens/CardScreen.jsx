@@ -2,13 +2,15 @@ import { useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router';
 import { ITEM_COUNT } from '../bingo.js';
 import { useCard, useChangePencil, useUser } from '../data/queries.js';
-import { inkClass } from '../inks.js';
+import { INK, inkClass } from '../inks.js';
+import Lettering from '../lettering/Lettering.jsx';
 import Maker from '../making/Maker.jsx';
 import { useDraft } from '../making/useDraft.js';
 import Desk from '../paper/Desk.jsx';
 import Button from '../ui/Button.jsx';
 import { creatableYears } from '../years.js';
 import styles from './CardScreen.module.css';
+import { useIsScratch } from '../theme.js';
 import Message from './Message.jsx';
 import PencilPicker from './PencilPicker.jsx';
 import SquareSlip from './SquareSlip.jsx';
@@ -44,6 +46,7 @@ function CardSheet({ userId, year }) {
     const [params, setParams] = useSearchParams();
 
     const isMine = userId === me.id;
+    const isScratch = useIsScratch();
     const canEdit = isMine || isAdmin;
     const draft = useDraft(userId, year);
     // A blank card, if one can be started here
@@ -86,6 +89,8 @@ function CardSheet({ userId, year }) {
     }
 
     const seed = `${userId}-${year}`;
+    // Picking up another pencil writes the name again
+    const tool = isScratch ? 'toothpick' : color;
     const isMade = !card || card.randomized;
     const count = isMade ? card?.markedCells.length ?? 0 : card.items.filter(item => item.trim()).length;
     const title = name ? `${name}’s ${year}` : String(year);
@@ -94,7 +99,7 @@ function CardSheet({ userId, year }) {
             <title>{title}</title>
             <header className={styles.header}>
                 <h1 style={{ '--letters': titleWidth(title) }}>
-                    {name && <><span className={inkClass('name')}>{name}’s</span> </>}
+                    {name && <><Lettering seed={seed} ink={INK.name} tool={tool}>{`${name}’s`}</Lettering> </>}
                     <span className={inkClass('year')}>{year}</span>
                 </h1>
                 {/* A new one once the card is there, so that loading isn't drawn as progress */}

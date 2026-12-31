@@ -1,8 +1,9 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 import { completedLines, FREE_POSITION, ITEM_COUNT, POSITIONS, toItemIndex } from '../bingo.js';
 import Mark from '../ink/Mark.jsx';
 import { INK, inkClass } from '../inks.js';
 import { grid, ring, scratch, scribble } from '../ink/marks.js';
+import { useRedraw } from '../ink/useRedraw.js';
 import { useIsScratch } from '../theme.js';
 import { useMedia } from '../useMedia.js';
 import styles from './Card.module.css';
@@ -10,16 +11,6 @@ import styles from './Card.module.css';
 export const SCRIBBLE_TIME = 660;
 const RING_TIME = 750;
 const ALL_LINES = completedLines(Array.from({ length: ITEM_COUNT }, (_, i) => i));
-
-// With another tool, everything is drawn again. False until that starts.
-function useRedraw(tool) {
-    const [drawnWith, setDrawnWith] = useState(tool);
-    useEffect(() => {
-        const frame = requestAnimationFrame(() => setDrawnWith(tool));
-        return () => cancelAnimationFrame(frame);
-    }, [tool]);
-    return drawnWith === tool;
-}
 
 function useShading(tool, seed, height) {
     return useMemo(() => (tool === 'toothpick' ? scratch : scribble)(seed, 100, height), [tool, seed, height]);
