@@ -32,9 +32,19 @@ The current look (cream, kraft, terracotta, Caveat) goes. It is the stock versio
 - Under text, a scribble covers at most about 55% of the paper. At that coverage graphite text has at least 5.3:1 contrast on all six colours. At full coverage cobalt and violet drop to 2.3:1. Words also get a thin paper-coloured edge, which keeps both scribbles and rings off the letters.
 - Marigold is too light for text or thin lines on white (1.8:1). It fills areas, and graphite does the outlining.
 - Dark mode is scratch art: a black coating over rainbow foil. The last "pencil" is a toothpick, which switches this device to it; picking a pencil switches back. It is a choice of the person looking, so others still see your pencil color.
-  - `scratch/Foil.jsx` lays one sheet of foil over the page and multiplies it, so anything white shows as foil. In this look, "scratched off" is simply white.
-  - Photos and pencils sit above the foil and keep their colors.
+  - `scratch/Foil.jsx` puts one sheet of foil between the marks in hand ink and everything printed, so the colors run on from square to square.
   - Words on scratched squares keep a patch of coating around them.
+
+### Two inks
+
+Everything on the sheet is in one of two inks, and both looks share the split. `inks.js` is the list; changing a word there moves that part to the other ink in both looks.
+
+| Ink | What it is | Paper | Scratch art |
+| --- | --- | --- | --- |
+| Print | What came on the sheet | Graphite | White |
+| Hand | What a person made | Their pencil | Rainbow foil |
+
+Hand is the shading of finished squares, the ring around a bingo, and the main button. Everything else is print for now, including the title, the words in the squares, the tally and the grid. Marigold is too light for words (1.8:1), so words in hand ink would need a darker one.
 
 ### Type
 

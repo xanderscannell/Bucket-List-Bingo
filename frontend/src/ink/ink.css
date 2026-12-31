@@ -10,6 +10,15 @@
     mask-size: var(--tooth-size);
 }
 
+.mark-hand { color: var(--hand); }
+
+/* White, and behind the foil, which colors it. For that no parent may have a
+   z-index, transform or opacity, up to the sheet. */
+[data-look='scratch'] .mark-hand {
+    z-index: -2;
+    color: #fff;
+}
+
 .mark-firm {
     mask-image: var(--tooth-firm);
 }

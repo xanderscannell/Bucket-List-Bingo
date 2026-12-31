@@ -20,9 +20,10 @@ function useSlide(table, note) {
         const moved = last.current && last.current.note !== note ? last.current.top - top : 0;
         last.current = { note, top };
         if (!moved || prefersReducedMotion()) return;
+        // Not with a transform: it would lift the marks out from under the foil
         for (const element of [table.current, table.current.nextElementSibling]) {
             element?.animate(
-                [{ transform: `translateY(${moved}px)` }, { transform: 'none' }],
+                [{ top: `${moved}px` }, { top: 0 }],
                 { duration: 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
             );
         }
@@ -102,7 +103,7 @@ export default function Maker({ seed, card: latest, draft, canMake, canOpen, onO
             return (
                 <>
                     <p>Give the pile a stir, then lay the squares out. That’s your order for the whole year.</p>
-                    <Button kind="pencil" disabled={stage !== 'piled'} onClick={layOut}>Lay them out</Button>
+                    <Button kind="hand" disabled={stage !== 'piled'} onClick={layOut}>Lay them out</Button>
                     <Button kind="quiet" disabled={stage !== 'piled'} onClick={putBack}>Put it back</Button>
                 </>
             );
@@ -111,7 +112,7 @@ export default function Maker({ seed, card: latest, draft, canMake, canOpen, onO
             return (
                 <>
                     <p>That’s all {ITEM_COUNT}. Tap a square to change it, or cut up the card to shuffle it.</p>
-                    <Button kind="pencil" onClick={cutUp}>Cut it up</Button>
+                    <Button kind="hand" onClick={cutUp}>Cut it up</Button>
                 </>
             );
         }
@@ -122,7 +123,7 @@ export default function Maker({ seed, card: latest, draft, canMake, canOpen, onO
                         ? `Write ${ITEM_COUNT} things to do in ${card.year}, one in each square. You can paste a list, too.`
                         : `${missing} to go. It saves as you write.`}
                 </p>
-                <Button kind="pencil" onClick={() => setWriting(nextEmpty(items))}>
+                <Button kind="hand" onClick={() => setWriting(nextEmpty(items))}>
                     {missing === ITEM_COUNT ? 'Start writing' : 'Keep writing'}
                 </Button>
             </>

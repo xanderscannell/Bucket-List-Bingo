@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import { completedLines, FREE_POSITION, ITEM_COUNT, POSITIONS, toItemIndex } from '../bingo.js';
 import Mark from '../ink/Mark.jsx';
+import { INK, inkClass } from '../inks.js';
 import { grid, ring, scratch, scribble } from '../ink/marks.js';
 import { useIsScratch } from '../theme.js';
 import { useMedia } from '../useMedia.js';
@@ -36,8 +37,8 @@ const Square = memo(function Square({ index, seed, height, text, done, tool, isD
             onMouseDown={making ? event => event.preventDefault() : undefined}
             onClick={() => onOpen(index)}
         >
-            <Mark key={tool} firm={tool === 'toothpick'} strokes={strokes} width={100} height={height} drawn={done && isDrawn} duration={SCRIBBLE_TIME} />
-            <span className={styles.text}>{text}</span>
+            <Mark ink={INK.shading} key={tool} firm={tool === 'toothpick'} strokes={strokes} width={100} height={height} drawn={done && isDrawn} duration={SCRIBBLE_TIME} />
+            <span className={`${styles.text} ${inkClass('words')}`}>{text}</span>
             {done && <span className="visually-hidden">, done</span>}
             {!text && <span className="visually-hidden">Empty square {index + 1}</span>}
         </button>
@@ -48,8 +49,8 @@ function FreeSquare({ seed, height, tool, drawn }) {
     const strokes = useShading(tool, seed, height);
     return (
         <div className={`${styles.square} ${styles.free} ${styles.done}`}>
-            <Mark key={tool} firm={tool === 'toothpick'} strokes={strokes} width={100} height={height} drawn={drawn} duration={SCRIBBLE_TIME} />
-            <span className={styles.text}>Free</span>
+            <Mark ink={INK.shading} key={tool} firm={tool === 'toothpick'} strokes={strokes} width={100} height={height} drawn={drawn} duration={SCRIBBLE_TIME} />
+            <span className={`${styles.text} ${inkClass('words')}`}>Free</span>
         </div>
     );
 }
@@ -102,11 +103,12 @@ export default function Card({ seed, card, making = false, writing = null, isCut
                     })}
                 </div>
             )}
-            <Mark key={tool} firm strokes={gridStrokes} width={500} height={height * 5} drawn={!isCut && isDrawn} />
+            <Mark ink={INK.grid} key={tool} firm strokes={gridStrokes} width={500} height={height * 5} drawn={!isCut && isDrawn} />
             {card && rings.map(({ key, strokes }) => (
                 <Mark
                     key={`${tool}-${key}`}
                     firm
+                    ink={INK.ring}
                     className={styles.ring}
                     strokes={strokes}
                     width={500}

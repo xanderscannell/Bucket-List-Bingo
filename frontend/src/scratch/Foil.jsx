@@ -3,11 +3,11 @@ import { useIsScratch } from '../theme.js';
 import { prefersReducedMotion } from '../useMedia.js';
 import styles from './Foil.module.css';
 
-// The rainbow under the black coating. It goes over a piece of paper and
-// multiplies with it: what is white (scratched off) turns to foil, and what is
-// black stays black. The paper around it needs `isolation: isolate`. Things that
-// must keep their own colors, such as photos, go above it with a z-index.
-export default function Foil({ fixed = false }) {
+// The rainbow under the black coating, for a sheet of paper to hold. It multiplies
+// with what is behind it: the coating, which stays black, and the marks in hand
+// ink, which are white there and turn to foil. Everything else is print, and lies
+// on top. The sheet needs `isolation: isolate`.
+export default function Foil() {
     const isScratch = useIsScratch();
     const rainbow = useRef(null);
     const glitter = useRef(null);
@@ -34,7 +34,7 @@ export default function Foil({ fixed = false }) {
 
     if (!isScratch) return null;
     return (
-        <div className={`${styles.foil} ${fixed ? styles.fixed : ''}`} aria-hidden="true">
+        <div className={styles.foil} aria-hidden="true">
             <div ref={rainbow} className={styles.rainbow} />
             <div ref={glitter} className={styles.glitter} />
         </div>

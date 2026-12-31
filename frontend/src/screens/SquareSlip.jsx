@@ -126,7 +126,7 @@ export default function SquareSlip({ card, index, canEdit, onClosed }) {
         return (
             <div className={styles.actions}>
                 {(!done || changed) && (
-                    <Button kind="pencil" disabled={Boolean(busy)} onClick={save}>
+                    <Button kind="hand" disabled={Boolean(busy)} onClick={save}>
                         {busy === 'saving' ? 'Saving…' : done ? 'Save the story' : words.mark}
                     </Button>
                 )}

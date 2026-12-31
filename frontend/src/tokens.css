@@ -1,11 +1,10 @@
 :root {
     --paper: #f4f6f3;
-    --graphite: #2a2c31;
-    --graphite-soft: #5b5f67;
+    --print: #2a2c31;
+    --print-soft: #5b5f67;
     --rule: #c9d3d8;
     --raised: #fdfefc; /* a loose piece of paper, on top of the sheet */
     --back: #e6eae7; /* the back of the paper */
-    --rim: transparent;
 
     /* Shantell Sans has two voices: what people wrote, and what the app says */
     --voice-app: 'BNCE' 0, 'INFM' 0;
@@ -18,22 +17,24 @@
     --paper-shadow: 0 2px 3px rgb(0 0 0 / 0.2), 0 14px 30px -8px rgb(0 0 0 / 0.35);
 }
 
-/* Scratch art: black coating over foil. White is what has been scratched off;
-   Foil.jsx turns it into rainbow. */
+/* Scratch art: a black coating with white print on it, over rainbow foil */
 [data-look='scratch'] {
     color-scheme: dark;
     --paper: #0d0d10;
-    --graphite: #fff;
-    --graphite-soft: #b9bac0;
-    --rule: #5a5b63;
+    --print: #f1f1ee;
+    --print-soft: #b9bac0;
+    --rule: #4b4c54;
     --raised: #1d1e23;
     --back: #2b2c33;
     --desk: #2a2b31;
-    --pencil: #fff;
-    --on-pencil: #0d0d10;
-    --ring: #fff;
-    /* The coating never quite reaches the edge */
-    --rim: #fff;
+    /* Hand is foil. This is for the few places that need one plain color. */
+    --hand: #d9b3ff;
+    --on-hand: #0d0d10;
+    --rainbow: repeating-linear-gradient(
+        118deg in oklab,
+        #ff9cc0 0, #ffb98a 90px, #ffe680 180px, #a9f5a0 270px, #7deaf5 360px, #a3bdff 450px, #dba4ff 540px, #ff9cc0 630px
+    );
+    --foil: var(--glitter) 0 0 / 256px, var(--rainbow);
 }
 
 [data-look='scratch'] body { overscroll-behavior: none; }
@@ -46,7 +47,7 @@ html:has(dialog[open]) { overflow: hidden; }
 body {
     margin: 0;
     background: var(--paper);
-    color: var(--graphite);
+    color: var(--print);
     font: 500 1rem/1.45 'Shantell Sans Variable', 'Comic Sans MS', sans-serif;
     font-variation-settings: var(--voice-app);
     -webkit-tap-highlight-color: transparent;
@@ -55,7 +56,7 @@ body {
 h1, h2, p { margin: 0; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
 button, input, textarea { font: inherit; font-variation-settings: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--graphite); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--print); outline-offset: 3px; }
 
 .visually-hidden {
     position: absolute;

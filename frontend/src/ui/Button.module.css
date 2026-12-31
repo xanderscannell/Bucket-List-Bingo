@@ -1,7 +1,7 @@
 .button {
     min-height: 44px;
     padding: 6px 18px;
-    border: 2px solid var(--graphite);
+    border: 2px solid var(--print);
     border-radius: 6px;
     background: none;
     font-weight: 700;
@@ -13,12 +13,10 @@
 .button:active { transform: scale(0.97); }
 .button:disabled { opacity: 0.55; cursor: default; transform: none; }
 
-.pencil {
+.hand {
     min-height: 54px;
     padding-inline: 26px;
-    border-color: transparent;
-    background: var(--pencil);
-    color: var(--on-pencil);
+    border: 0;
     font-size: 1.25rem;
     font-weight: 800;
 }
@@ -31,7 +29,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .plain:hover:enabled { background: color-mix(in srgb, var(--graphite) 10%, transparent); }
+    .plain:hover:enabled { background: color-mix(in srgb, var(--print) 10%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {

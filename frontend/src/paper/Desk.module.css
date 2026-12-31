@@ -3,8 +3,7 @@
     padding: clamp(10px, 3vw, 40px);
     /* Loose paper can stick out over the sheet, but mustn't make the page scroll sideways */
     overflow-x: clip;
-    isolation: isolate;
-    background: var(--desk, var(--pencil));
+    background: var(--desk, var(--hand));
     transition: background-color 250ms var(--settle);
 }
 
@@ -12,13 +11,29 @@
     max-width: 780px;
     margin: 0 auto;
     padding: clamp(14px, 4vw, 44px) clamp(8px, 4vw, 44px);
+    position: relative;
+    isolation: isolate;
     background: var(--paper);
-    box-shadow: 0 0 0 3px var(--rim), var(--paper-shadow);
+    box-shadow: var(--paper-shadow);
     transition: background-color 250ms var(--settle);
 }
 
-/* Keeps the foil from showing past the ends of the page */
-:global([data-look='scratch']) .desk { clip-path: inset(0); }
+/* The coating never quite reaches the edge of the foil */
+:global([data-look='scratch']) .sheet::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    z-index: -4;
+    background: var(--foil);
+}
+
+:global([data-look='scratch']) .sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: var(--paper);
+}
 
 /* Room for the writing slip under the last row */
 .desk:has([data-writing]) { padding-bottom: 240px; }

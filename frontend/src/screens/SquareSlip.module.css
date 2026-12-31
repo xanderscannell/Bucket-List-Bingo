@@ -16,7 +16,7 @@
 .field input {
     min-height: 44px;
     padding: 4px 10px;
-    border: 2px solid var(--graphite);
+    border: 2px solid var(--print);
     border-radius: 6px;
     background: none;
 }
@@ -44,12 +44,12 @@
     justify-self: start;
     min-height: 44px;
     padding: 6px 18px;
-    border: 2px dashed var(--graphite);
+    border: 2px dashed var(--print);
     border-radius: 6px;
     font-weight: 700;
     cursor: pointer;
 }
 
-.add:focus-within { outline: 3px solid var(--graphite); outline-offset: 3px; }
+.add:focus-within { outline: 3px solid var(--print); outline-offset: 3px; }
 .actions, .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .ask p { flex-basis: 100%; font-weight: 650; }

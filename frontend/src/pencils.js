@@ -16,7 +16,7 @@ const PLAIN = { color: '#8b9099', text: GRAPHITE };
 
 export const pencil = (name) => PENCILS[name] ?? PLAIN;
 
-export const pencilStyle = (name) => ({ '--pencil': pencil(name).color, '--on-pencil': pencil(name).text });
+export const pencilStyle = (name) => ({ '--hand': pencil(name).color, '--on-hand': pencil(name).text });
 
 // The desk behind scratch art, which is the same for everyone
 export const DARK_DESK = '#2a2b31';

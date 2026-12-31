@@ -16,7 +16,7 @@
     inset: 0;
     backface-visibility: hidden;
     /* Half of each pencil line stays on either side of the cut */
-    border: 1px solid var(--graphite);
+    border: 1px solid var(--print);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 4px 8px -3px rgb(0 0 0 / 0.3);
 }
 
@@ -30,15 +30,15 @@
 }
 
 /* The back of the paper: a little darker, and nothing on it */
-.back { transform: rotateY(180deg); background: var(--back); border-color: color-mix(in srgb, var(--graphite) 45%, transparent); }
+.back { transform: rotateY(180deg); background: var(--back); border-color: color-mix(in srgb, var(--print) 45%, transparent); }
 
 .scissors { z-index: 200; opacity: 0; pointer-events: none; }
 .scissors svg { width: 130%; height: 130%; margin: -15%; overflow: visible; }
-.scissors path, .scissors circle { stroke: var(--graphite); stroke-width: 3; stroke-linejoin: round; }
+.scissors path, .scissors circle { stroke: var(--print); stroke-width: 3; stroke-linejoin: round; }
 .steel { fill: #d5dbdf; }
-.handle { fill: var(--pencil); }
+.handle { fill: var(--hand); }
 .hole { fill: var(--paper); }
-.pin { fill: var(--graphite); }
+.pin { fill: var(--print); }
 
 /* Snipping, at the hand-drawn frame rate */
 .bladeDown { animation: snip-down 166ms step-end infinite; }

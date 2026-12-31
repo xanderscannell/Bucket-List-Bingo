@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { toPosition } from '../bingo.js';
+import { inkClass } from '../inks.js';
 import cardStyles from '../screens/Card.module.css';
 import { prefersReducedMotion } from '../useMedia.js';
 import { home, matchPieces, pilePlace, push, slide } from './pile.js';
@@ -169,7 +170,7 @@ export default function Shuffle({ ref, items, onPiled }) {
                     style={{ transform: place(home(toPosition(i))) }}
                 >
                     <div className={styles.paper}>
-                        <div className={styles.front}><span className={cardStyles.text}>{text}</span></div>
+                        <div className={styles.front}><span className={`${cardStyles.text} ${inkClass('words')}`}>{text}</span></div>
                         <div className={styles.back} />
                     </div>
                 </div>

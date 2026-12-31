@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { toPosition } from '../bingo.js';
-import Foil from '../scratch/Foil.jsx';
 import Button from '../ui/Button.jsx';
 import { prefersReducedMotion } from '../useMedia.js';
 import { pickIdea } from './ideas.js';
@@ -118,7 +117,6 @@ export default function WritingSlip({ items, index, onWrite, onMove, onClose }) 
                 </Button>
                 <Button onMouseDown={keepFocus} onClick={moveOn}>{next === null ? 'Done' : 'Next'}</Button>
             </div>
-            <Foil />
         </div>
     );
 }

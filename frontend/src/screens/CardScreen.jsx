@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router';
 import { ITEM_COUNT } from '../bingo.js';
 import { useCard, useChangePencil, useUser } from '../data/queries.js';
+import { inkClass } from '../inks.js';
 import Maker from '../making/Maker.jsx';
 import { useDraft } from '../making/useDraft.js';
 import Desk from '../paper/Desk.jsx';
@@ -92,8 +93,9 @@ function CardSheet({ userId, year }) {
         <Desk color={color}>
             <title>{title}</title>
             <header className={styles.header}>
-                <h1 style={{ '--letters': titleWidth(title) }}>{title}</h1>
-                <Tally seed={seed} count={count} {...(!isMade && { what: 'written', delay: 0 })} />
+                <h1 className={inkClass('title')} style={{ '--letters': titleWidth(title) }}>{title}</h1>
+                {/* A new one once the card is there, so that loading isn't drawn as progress */}
+                <Tally key={card ? 'card' : 'loading'} seed={seed} count={count} {...(!isMade && { what: 'written', delay: 0 })} />
                 <OtherYears user={user} year={year} canEdit={canEdit} />
             </header>
             {!isMade && !canEdit && <p className={styles.waiting}>{name} is still making this card.</p>}

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ITEM_COUNT } from '../bingo.js';
 import Mark from '../ink/Mark.jsx';
+import { INK } from '../inks.js';
 import { tally } from '../ink/marks.js';
 import { SCRIBBLE_TIME } from './Card.jsx';
 
@@ -16,7 +17,7 @@ export default function Tally({ seed, count, what = 'done', delay = SCRIBBLE_TIM
             style={{ position: 'relative', width: 200, aspectRatio: `${width} / 40` }}
         >
             {single.map((stroke, i) => (
-                <Mark key={i} firm strokes={stroke} width={width} height={40} drawn={i < count} delay={delay} />
+                <Mark key={i} ink={INK.tally} firm strokes={stroke} width={width} height={40} drawn={i < count} delay={delay} />
             ))}
         </div>
     );

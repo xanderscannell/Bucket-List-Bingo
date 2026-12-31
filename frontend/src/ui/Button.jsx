@@ -1,6 +1,7 @@
+import '../inks.js';
 import styles from './Button.module.css';
 
-// kind: 'pencil' for the one action that adds color, 'plain' for the rest, 'quiet' for a text button
+// kind: 'hand' for the main action, which is in hand ink, 'plain' for the rest, 'quiet' for a text button
 export default function Button({ kind = 'plain', className = '', ...props }) {
-    return <button type="button" className={`${styles.button} ${styles[kind]} ${className}`} {...props} />;
+    return <button type="button" className={`${styles.button} ${styles[kind]} ${kind === 'hand' ? 'fill-hand' : ''} ${className}`} {...props} />;
 }

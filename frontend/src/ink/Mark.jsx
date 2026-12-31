@@ -8,10 +8,11 @@ const BLEED = 20;
 
 // Draws strokes one after another when `drawn` turns on, and rubs them out in
 // reverse when it turns off. A mark that is drawn from the start just appears.
+// `ink` is 'print' or 'hand', see inks.js.
 // It covers its nearest positioned parent. `firm` is a hard-pressed pencil, for
 // lines, which show less of the paper than shading does.
 export default memo(function Mark({
-    strokes, width, height, drawn = true, duration = 600, delay = 0, stepped = true, firm = false, className = ''
+    strokes, width, height, drawn = true, duration = 600, delay = 0, stepped = true, firm = false, ink = 'print', className = ''
 }) {
     // Until it is first drawn a mark has no strokes at all, as a card has hundreds
     const wasDrawn = useRef(drawn);
@@ -27,7 +28,7 @@ export default memo(function Mark({
 
     return (
         <svg
-            className={`mark ${drawn ? 'mark-drawn' : ''} ${firm ? 'mark-firm' : ''} ${isStill.current ? 'mark-still' : ''} ${className}`}
+            className={`mark ${drawn ? 'mark-drawn' : ''} ${firm ? 'mark-firm' : ''} mark-${ink} ${isStill.current ? 'mark-still' : ''} ${className}`}
             viewBox={`${-BLEED} ${-BLEED} ${width + BLEED * 2} ${height + BLEED * 2}`}
             style={{
                 inset: `${(-BLEED / height) * 100}% ${(-BLEED / width) * 100}%`,

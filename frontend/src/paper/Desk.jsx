@@ -9,8 +9,10 @@ export default function Desk({ color, children }) {
     return (
         <main className={styles.desk} style={isScratch ? undefined : pencilStyle(color)}>
             <meta name="theme-color" content={isScratch ? DARK_DESK : pencil(color).color} />
-            <div className={styles.sheet}>{children}</div>
-            <Foil fixed />
+            <div className={styles.sheet}>
+                <Foil />
+                {children}
+            </div>
         </main>
     );
 }
