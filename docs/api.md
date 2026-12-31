@@ -1,6 +1,6 @@
 # API
 
-JSON in and out, under `/api`. There is no login yet ([options](login.md)).
+JSON in and out, under `/api`. There is no login yet ([plan](login.md)).
 
 A player has at most one card per year. A card belongs to a player and a year, so its address is
 `/api/users/<user_id>/cards/<year>`.

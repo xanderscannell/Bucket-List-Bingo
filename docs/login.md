@@ -1,6 +1,6 @@
-# Login options
+# Login
 
-Status: a choice to make, nothing built. Written 2026-12-31.
+Status: personal links chosen on 2026-12-31. Not built yet.
 
 Today anyone who can reach the site can edit or delete any card, and see every photo. This compares three
 ways to fix that for a group of family and friends.
@@ -21,7 +21,7 @@ ways to fix that for a group of family and friends.
 Emailed magic links are a variant of 3: no passwords, but the same email service, and a trip to the inbox on
 each new device.
 
-## Recommendation: personal links
+## Decision: personal links
 
 You already know everyone and message them, so a link is the easiest thing to send and the hardest to get
 wrong. It can't be guessed, there is nothing to forget, and it is also how friends get invited: one link
@@ -48,7 +48,6 @@ This is the same choice for all three. Recommended: signed-in players see every 
 and only edit their own. Signed-out visitors see nothing, as the photos are of family. The cost is that a card can't
 be shown to someone outside the group without inviting them.
 
-## What to decide
+## Still open
 
-1. Which option?
-2. Is it right that visitors who aren't signed in see nothing?
+Whether visitors who aren't signed in should see nothing, as recommended above.
