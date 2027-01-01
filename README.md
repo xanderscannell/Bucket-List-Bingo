@@ -99,6 +99,12 @@ To make this accessible from anywhere (not just your local network), you can dep
 
 Admins also have "New link" and "Delete" under each player, and "Invite someone" below the race.
 
+## Install as an App
+
+On Android, open the site in Chrome and choose **Install app** from the menu (it may say **Add to Home screen**). It gets its own icon and opens without the address bar. On iPhone, use **Share > Add to Home Screen** in Safari. This needs the site to be on HTTPS.
+
+The icons are drawn by `frontend/scripts/icons.mjs`, with the same pencil marks as the app.
+
 ## Project Structure
 
 ```
@@ -117,7 +123,8 @@ bucket_list_bingo/
 ├── instance/
 │   └── bingo.db                 # SQLite database (created automatically)
 └── frontend/                     # React app, built with Vite
-    ├── public/                  # Icons
+    ├── public/                  # Icons and the web app manifest
+    ├── scripts/                 # Draws the app icons
     └── src/                     # The app. docs/redesign.md explains the design and the folders
 ```
 
