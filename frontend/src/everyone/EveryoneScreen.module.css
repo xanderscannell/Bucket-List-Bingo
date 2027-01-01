@@ -60,9 +60,10 @@
 }
 
 .item { font-variation-settings: var(--voice-people); }
-.besideButton { padding-right: 76px; }
-.managing { margin-top: 14px; }
-.manage { position: absolute; right: 0; bottom: -11px; padding-inline: 4px; font-size: 0.95rem; }
+
+/* Under the name and the line, beside the small card */
+.admin { display: flex; gap: 20px; margin: -4px 0 0 calc(clamp(66px, 17vw, 112px) + clamp(12px, 3vw, 24px) - 6px); }
+.invite { display: flex; justify-content: center; margin-top: 20px; }
 
 @media (hover: hover) and (pointer: fine) {
     .row:hover .item, .row:hover .score { text-decoration: underline 2px; text-underline-offset: 0.2em; }
@@ -70,5 +71,5 @@
 
 @media print {
     .player { break-inside: avoid; }
-    .managing, .manage { display: none; }
+    .admin, .invite { display: none; }
 }

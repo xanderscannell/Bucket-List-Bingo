@@ -1,0 +1,29 @@
+.layout { display: grid; gap: 16px; }
+
+.layout h2 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variation-settings: var(--voice-title);
+    overflow-wrap: anywhere;
+    outline: none;
+}
+
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.buttons p { flex-basis: 100%; }
+.layout label { font-weight: 650; }
+
+/* A line to write on */
+.name {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 2px solid var(--print);
+    border-radius: 0;
+    background: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variation-settings: var(--voice-people);
+}

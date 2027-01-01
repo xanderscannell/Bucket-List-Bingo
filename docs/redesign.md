@@ -112,7 +112,7 @@ desk in player's colour
 - The race is drawn once after the app is opened. Later visits only draw new squares.
 - Most squares is first, then most bingos. The desk takes the leader's colour, is striped if several are level, and is grey until someone has done something.
 - A small card comes up and becomes the full sheet when it is opened, and goes back the same way (see `paper/blending.js`).
-- Admins write a name on the blank line at the end to invite someone. "Manage players" shows a button beside each player for links and deleting.
+- Admins have "New link" and "Delete" under every other player, and "Invite someone" at the end.
 - "Add a device" and "Sign out" are on your own card, above the pencils.
 
 The tabs to go between screens stick out from behind the sheet, and on phones from the bottom of the screen.

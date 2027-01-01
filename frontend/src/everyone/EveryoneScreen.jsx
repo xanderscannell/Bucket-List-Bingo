@@ -12,8 +12,7 @@ import { useIsScratch } from '../theme.js';
 import Button from '../ui/Button.jsx';
 import { defaultYear } from '../years.js';
 import styles from './EveryoneScreen.module.css';
-import Invite from './Invite.jsx';
-import PlayerSlip from './PlayerSlip.jsx';
+import { DeleteSlip, InviteSlip, LinkSlip } from './AdminSlips.jsx';
 import Runner from './Runner.jsx';
 import SmallCard from './SmallCard.jsx';
 import { nameSeed } from './usePrepareEveryone.js';
@@ -40,18 +39,45 @@ function newsOf({ stage, card, done }) {
     return latest && <>Last: <span className={styles.item}>{latest}</span></>;
 }
 
-// `user` is only given while managing players
+// What an admin can do for a player
+function AdminLinks({ user }) {
+    const element = useRef(null);
+    const [open, setOpen] = useState(null); // LinkSlip, DeleteSlip or null
+    const OpenSlip = open;
+    return (
+        <div ref={element} className={styles.admin}>
+            <Button kind="quiet" onClick={() => setOpen(() => LinkSlip)}>
+                New link<span className="visually-hidden"> for {user.name}</span>
+            </Button>
+            <Button kind="quiet" onClick={() => setOpen(() => DeleteSlip)}>
+                Delete<span className="visually-hidden"> {user.name}</span>
+            </Button>
+            {OpenSlip && <OpenSlip user={user} origin={() => element.current} onClosed={() => setOpen(null)} />}
+        </div>
+    );
+}
+
+function InviteLink() {
+    const element = useRef(null);
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+        <div ref={element} className={styles.invite}>
+            <Button kind="quiet" onClick={() => setIsOpen(true)}>Invite someone</Button>
+            {isOpen && <InviteSlip origin={() => element.current} onClosed={() => setIsOpen(false)} />}
+        </div>
+    );
+}
+
+// `user` is only given to admins
 function Row({ row, year, user }) {
     const { id, name, color, card } = row;
     const to = `/cards/${id}/${year}`;
     const isOpening = useViewTransitionState(to);
     const isScratch = useIsScratch();
     const news = newsOf(row);
-    const element = useRef(null);
-    const [isOpen, setIsOpen] = useState(false);
     const longestWord = Math.max(...name.split(' ').map(word => word.length));
     return (
-        <li ref={element} className={styles.player} style={isScratch ? undefined : pencilStyle(color)}>
+        <li className={styles.player} style={isScratch ? undefined : pencilStyle(color)}>
             <Link to={to} className={styles.row} viewTransition>
                 {card ? <SmallCard card={card} isOpening={isOpening} /> : <div className={styles.noCard} />}
                 <div className={styles.text}>
@@ -62,15 +88,10 @@ function Row({ row, year, user }) {
                         <span className={styles.score}>{scoreOf(row)}</span>
                     </div>
                     {card?.randomized && <Runner card={card} />}
-                    {(news || user) && <p className={`${styles.news} ${user ? styles.besideButton : ''}`}>{news}</p>}
+                    {news && <p className={styles.news}>{news}</p>}
                 </div>
             </Link>
-            {user && (
-                <Button kind="quiet" className={styles.manage} aria-label={`Manage ${name}`} onClick={() => setIsOpen(true)}>
-                    Manage
-                </Button>
-            )}
-            {user && isOpen && <PlayerSlip user={user} origin={() => element.current} onClosed={() => setIsOpen(false)} />}
+            {user && <AdminLinks user={user} />}
         </li>
     );
 }
@@ -80,7 +101,6 @@ export default function EveryoneScreen() {
     const { user: me, isAdmin } = useOutletContext();
     const params = useParams();
     const users = useUsers();
-    const [isManaging, setIsManaging] = useState(false); // shows the buttons for it
     const years = [...new Set(users.data?.flatMap(user => user.years))].sort();
     const latestYear = users.data && (defaultYear(years) ?? new Date().getFullYear());
     const year = Number(params.year) || latestYear;
@@ -121,19 +141,12 @@ export default function EveryoneScreen() {
                             key={`${row.id}-${year}`}
                             row={row}
                             year={year}
-                            user={isManaging && row.id !== me.id ? users.data.find(user => user.id === row.id) : undefined}
+                            user={isAdmin && row.id !== me.id ? users.data.find(user => user.id === row.id) : undefined}
                         />
                     ))}
                 </ol>
             )}
-            {rows && isAdmin && !isOver && (
-                <>
-                    <Invite />
-                    <Button kind="quiet" className={styles.managing} aria-pressed={isManaging} onClick={() => setIsManaging(!isManaging)}>
-                        {isManaging ? 'Done managing' : 'Manage players'}
-                    </Button>
-                </>
-            )}
+            {rows && isAdmin && !isOver && <InviteLink />}
         </Desk>
     );
 }
