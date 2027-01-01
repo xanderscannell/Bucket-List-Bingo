@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router';
 import { ITEM_COUNT } from '../bingo.js';
 import { useCard, useChangePencil, useUser } from '../data/queries.js';
@@ -14,6 +14,7 @@ import styles from './CardScreen.module.css';
 import { useIsScratch } from '../theme.js';
 import Message from './Message.jsx';
 import PencilPicker from './PencilPicker.jsx';
+import StartOver from './StartOver.jsx';
 import SquareSlip from './SquareSlip.jsx';
 import Tally from './Tally.jsx';
 import ThisDevice from './ThisDevice.jsx';
@@ -38,7 +39,7 @@ function OtherYears({ user, year, canEdit }) {
     );
 }
 
-function CardSheet({ userId, year }) {
+function CardSheet({ userId, year, onDeleted }) {
     const { user: me, isAdmin } = useOutletContext();
     const { data: saved, error, refetch } = useCard(userId, year);
     const { data: user } = useUser(userId);
@@ -119,7 +120,12 @@ function CardSheet({ userId, year }) {
             />
             <div className={styles.below}>
                 <div className={styles.tools}>
-                    {card && <PrintCard card={{ ...card, color, userName: name }} />}
+                    {card && (
+                        <div>
+                            <PrintCard card={{ ...card, color, userName: name }} />
+                            {saved && canEdit && <StartOver card={card} name={name} save={draft.save} onDeleted={onDeleted} />}
+                        </div>
+                    )}
                     {isMine && <ThisDevice user={me} />}
                 </div>
                 {isMine && (
@@ -135,6 +141,14 @@ function CardSheet({ userId, year }) {
 
 export default function CardScreen() {
     const { userId, year } = useParams();
+    const [deleted, setDeleted] = useState(0);
     // Another card is another sheet: its marks are already there, not drawn again
-    return <CardSheet key={`${userId}/${year}`} userId={userId} year={Number(year)} />;
+    return (
+        <CardSheet
+            key={`${userId}/${year}/${deleted}`}
+            userId={userId}
+            year={Number(year)}
+            onDeleted={() => setDeleted(deleted + 1)}
+        />
+    );
 }

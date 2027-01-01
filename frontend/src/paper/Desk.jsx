@@ -24,7 +24,7 @@ export default function Desk({ color, colors = [color], flightId, loose, childre
     return (
         <main className={styles.desk} style={isScratch ? undefined : style}>
             <meta name="theme-color" content={isScratch ? DARK_DESK : pencil(colors[0]).color} />
-            <div ref={sheet} className={styles.sheet} style={{ viewTransitionName: flightId && 'open-card' }}>
+            <div ref={sheet} className={styles.sheet} data-sheet style={{ viewTransitionName: flightId && 'open-card' }}>
                 <Foil />
                 {children}
             </div>

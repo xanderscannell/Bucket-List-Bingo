@@ -94,6 +94,24 @@ export function useShowCard() {
     };
 }
 
+// For after deleting a card
+export function useRemoveCard() {
+    const client = useQueryClient();
+    return async ({ userId, year }) => {
+        const queryKey = cardKey(userId, year);
+        await client.cancelQueries({ queryKey });
+        await client.cancelQueries({ queryKey: cardsKey(year) });
+        const without = (user) => (
+            user?.id === userId ? { ...user, years: user.years.filter(other => other !== year) } : user
+        );
+        client.setQueryData(cardsKey(year), cards => cards?.filter(card => card.userId !== userId));
+        client.setQueryData(usersKey, users => users?.map(without));
+        client.setQueryData(['user', userId], without);
+        client.setQueryData(sessionKey, session => session && { ...session, user: without(session.user) });
+        client.setQueryData(queryKey, null);
+    };
+}
+
 export function useSignIn() {
     const client = useQueryClient();
     return useMutation({

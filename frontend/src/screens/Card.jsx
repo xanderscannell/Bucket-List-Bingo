@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef } from 'react';
-import { completedLines, FREE_POSITION, ITEM_COUNT, POSITIONS, toItemIndex, toPosition } from '../bingo.js';
+import { completedLines, FREE_POSITION, hasPhotos, ITEM_COUNT, POSITIONS, toItemIndex, toPosition } from '../bingo.js';
 import Mark from '../ink/Mark.jsx';
 import { INK, inkClass } from '../inks.js';
 import { grid, ring, scratch, scribble } from '../ink/marks.js';
@@ -20,7 +20,19 @@ function useShading(tool, seed, height, words) {
     );
 }
 
-const Square = memo(function Square({ index, seed, height, text, words, done, tool, isDrawn, making, isWriting, canOpen, onOpen }) {
+// A little print in the corner: this square has photos to look at
+function PhotoMark() {
+    return (
+        <svg className={styles.photo} viewBox="0 0 24 27" aria-hidden="true">
+            <path className={styles.photoPaper} d="M2 2H22V25H2Z" />
+            <path className={styles.photoSky} d="M5 5H19V19H5Z" />
+            <circle className={styles.photoSun} cx="14.500" cy="9" r="2.200" />
+            <path className={styles.photoHill} d="M5 19V15.500L9.500 11L13.500 15L15.500 13.500L19 16.500V19Z" />
+        </svg>
+    );
+}
+
+const Square = memo(function Square({ index, seed, height, text, words, done, withPhotos, tool, isDrawn, making, isWriting, canOpen, onOpen }) {
     const strokes = useShading(tool, seed, height, words);
     return (
         <button
@@ -34,7 +46,8 @@ const Square = memo(function Square({ index, seed, height, text, words, done, to
         >
             <Mark ink={INK.shading} key={tool} firm={tool === 'toothpick'} strokes={strokes} width={100} height={height} drawn={done && isDrawn} duration={SCRIBBLE_TIME} />
             <span className={`${styles.text} ${inkClass('words')}`} style={{ '--length': text.length }} data-words>{text}</span>
-            {done && <span className="visually-hidden">, done</span>}
+            {withPhotos && <PhotoMark />}
+            {done && <span className="visually-hidden">, done{withPhotos && ', with photos'}</span>}
             {!text && <span className="visually-hidden">Empty square {index + 1}</span>}
         </button>
     );
@@ -119,6 +132,7 @@ export default function Card({ seed, card, making = false, writing = null, isCut
                                 text={card.items[index]}
                                 words={words[index]}
                                 done={done}
+                                withPhotos={done && hasPhotos(card.cellDetails[index])}
                                 tool={tool}
                                 isDrawn={isDrawn}
                                 making={making}
