@@ -57,7 +57,7 @@ function traceNew(word, seed) {
     };
 }
 
-function Word({ word, seed, ink, tool }) {
+function Word({ word, seed, ink, tool, fixed }) {
     const [drawing, setDrawing] = useState(null);
     const [failed, setFailed] = useState(false);
     const isDrawn = useRedraw(tool);
@@ -75,7 +75,7 @@ function Word({ word, seed, ink, tool }) {
     if (!drawing) return <span className={styles.letters}>{word}</span>;
 
     const { width, height, advance, shading, outline } = drawing;
-    const mark = { ink, width, height, drawn: isDrawn };
+    const mark = { ink, width, height, fixed, drawn: fixed || isDrawn };
     return (
         <span className={styles.word} style={{ width: `${advance}em` }}>
             <span className={styles.letters}>{word}</span>
@@ -90,10 +90,11 @@ function Word({ word, seed, ink, tool }) {
     );
 }
 
-// Words in hand-drawn bubble letters. They are written again when `tool` changes.
+// Words in hand-drawn bubble letters. They are written again when `tool` changes,
+// unless they are `fixed`.
 // To a screen reader, and for copying, they are ordinary text.
-export default function Lettering({ children: text, seed, ink = 'hand', tool }) {
+export default function Lettering({ children: text, seed, ink = 'hand', tool, fixed = false }) {
     return text.split(' ').map((word, i) => (
-        <span key={i}>{i > 0 && ' '}<Word word={word} seed={`${seed}-${i}`} ink={ink} tool={tool} /></span>
+        <span key={i}>{i > 0 && ' '}<Word word={word} seed={`${seed}-${i}`} ink={ink} tool={tool} fixed={fixed} /></span>
     ));
 }

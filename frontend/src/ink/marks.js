@@ -1,10 +1,34 @@
 import { seededRandom } from './random.js';
 
 // Every mark is a list of short strokes in drawing order: { d, width, opacity }.
-// Drawing a mark means showing its strokes one after another, a few per frame.
+// Drawing a mark means growing its strokes one after another.
 
 const round = (n) => Math.round(n * 10) / 10;
 const point = ([x, y]) => `${round(x)} ${round(y)}`;
+
+// When each stroke starts, as a part from 0 to 1 of the time the whole mark takes,
+// and at the end a 1. The pencil moves at one speed, so long strokes take longer.
+export function pace(strokes) {
+    let length = 0;
+    const starts = [0, ...strokes.map(({ d }) => {
+        const numbers = d.match(/-?[\d.]+/g).map(Number);
+        return (length += Math.hypot(numbers.at(-2) - numbers[0], numbers.at(-1) - numbers[1]));
+    })];
+    return starts.map(start => (length ? start / length : 0));
+}
+
+// The same mark in as few paths as possible, for when it is never drawn or rubbed
+// out: strokes that are about as wide and as dark become one path.
+export function flatten(strokes) {
+    const groups = new Map();
+    for (const { d, width, opacity } of strokes) {
+        const [w, o] = [Math.round(width * 2) / 2, Math.round(opacity * 10) / 10];
+        const key = `${w}/${o}`;
+        if (!groups.has(key)) groups.set(key, { d: '', width: w, opacity: o });
+        groups.get(key).d += d;
+    }
+    return [...groups.values()];
+}
 
 // A single stroke that bows slightly, as a wrist does
 function stroke(from, to, bow, width, opacity = 1) {

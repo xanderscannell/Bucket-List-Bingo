@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { goAround, grid, ring, scratch, scribble, tally } from './marks.js';
+import { flatten, goAround, grid, pace, ring, scratch, scribble, tally } from './marks.js';
 
 test('a mark is the same every time for one seed, and different for another', () => {
     expect(scribble('sam-3', 100, 100)).toEqual(scribble('sam-3', 100, 100));
@@ -59,4 +59,16 @@ test('a line with nothing in its way stays whole, and one inside a word goes', (
     expect(goAround([0, 0], [100, 0], words, 1, random)).toEqual([[[0, 0], [100, 0]]]);
     expect(goAround([30, 45], [50, 45], words, 1, random)).toEqual([]);
     expect(goAround([0, 46], [100, 46], words, 1, random)).toEqual([[[0, 46], [19, 46]], [[81, 46], [100, 46]]]);
+});
+
+test('the pencil moves at one speed', () => {
+    expect(pace([{ d: 'M0 0Q5 0 10 0' }, { d: 'M10 0Q10 -15 10 -30' }])).toEqual([0, 0.25, 1]);
+    expect(pace([])).toEqual([0]);
+});
+
+test('a flattened mark has all its strokes, in few paths', () => {
+    const strokes = scribble('sam', 100, 100);
+    const flat = flatten(strokes);
+    expect(flat.length).toBeLessThan(strokes.length / 2);
+    expect(flat.map(({ d }) => d).join('').match(/M/g)).toHaveLength(strokes.length);
 });

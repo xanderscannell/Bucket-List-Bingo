@@ -17,8 +17,8 @@ export default function SmallCard({ card, transitionName }) {
         <div className={styles.card} style={{ viewTransitionName: transitionName }} aria-hidden="true">
             <Foil />
             {/* Another shape of mark, not more of the same: drawn at once */}
-            <Mark key={done} ink={INK.shading} firm strokes={shading} width={250} height={250} />
-            <Mark ink={INK.grid} firm strokes={lines} width={250} height={250} />
+            <Mark key={done} ink={INK.shading} firm fixed strokes={shading} width={250} height={250} />
+            <Mark ink={INK.grid} firm fixed strokes={lines} width={250} height={250} />
         </div>
     );
 }

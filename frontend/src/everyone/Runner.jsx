@@ -1,18 +1,28 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bingoHistory, ITEM_COUNT } from '../bingo.js';
 import Mark from '../ink/Mark.jsx';
-import { run } from '../ink/marks.js';
+import { pace, run } from '../ink/marks.js';
 import { INK } from '../inks.js';
 import { useIsScratch } from '../theme.js';
 import { prefersReducedMotion, useMedia } from '../useMedia.js';
 import styles from './Runner.module.css';
 
-const FRAME = 1000 / 12;
-const DELAY = 300;
+const DELAY = 200;
 
 // How far each line has been drawn since the app was opened. The race is run
 // once. After that only new squares are drawn.
 const drawnBefore = new Map();
+
+// Calls back when the browser has nothing else to do, or after a while anyway.
+// Safari can't tell. Returns a function that calls it off.
+function whenQuiet(callback) {
+    if (!window.requestIdleCallback) {
+        const timer = setTimeout(callback, 200);
+        return () => clearTimeout(timer);
+    }
+    const request = requestIdleCallback(callback, { timeout: 1500 });
+    return () => cancelIdleCallback(request);
+}
 
 function Line({ seed, bingos }) {
     const isPhone = useMedia('(max-width: 640px)');
@@ -29,23 +39,22 @@ function Line({ seed, bingos }) {
     const duration = 250 + recent.length * 11;
     const place = ([x, y]) => ({ left: `${(x / width) * 100}%`, top: `${(y / height) * 100}%` });
 
-    // The pencil goes along with the line as it is drawn
+    // Once the rest of the page is there, so that the start isn't missed
     useEffect(() => {
         drawnBefore.set(seed, count);
-        const frame = requestAnimationFrame(() => setIsReady(true));
-        if (recent.length === 0 || prefersReducedMotion()) return () => cancelAnimationFrame(frame);
-        const frames = Math.ceil(duration / FRAME);
+        return whenQuiet(() => setIsReady(true));
+    }, []);
+
+    // The pencil goes along with the line as it is drawn. A layout effect, or it
+    // would be seen at the end first.
+    useLayoutEffect(() => {
+        if (!isReady || recent.length === 0 || prefersReducedMotion()) return;
         const animation = pencil.current.animate(
-            Array.from({ length: frames + 1 }, (_, i) => ({
-                ...place(points[ends[from] + Math.round((i / frames) * recent.length)]), easing: 'step-end'
-            })),
+            pace(recent).map((offset, i) => ({ ...place(points[ends[from] + i]), offset })),
             { duration, delay: DELAY, fill: 'backwards' }
         );
-        return () => {
-            cancelAnimationFrame(frame);
-            animation.cancel();
-        };
-    }, []);
+        return () => animation.cancel();
+    }, [isReady]);
 
     // It wears down: a long pencil has most of the year still in it
     const long = (isPhone ? 1 : 1.35) * (112 - (count / ITEM_COUNT) * 78);
@@ -53,12 +62,12 @@ function Line({ seed, bingos }) {
     return (
         <div className={styles.track} style={{ aspectRatio: `${width} / ${height}` }} aria-hidden="true">
             <div className={styles.ticks} style={{ backgroundSize: `${100 / ITEM_COUNT}% 100%` }} />
-            <Mark {...mark} strokes={old} />
+            <Mark {...mark} fixed strokes={old} />
             <Mark {...mark} strokes={recent} drawn={isReady} duration={duration} delay={DELAY} />
             <svg
                 ref={pencil}
                 className={styles.pencil}
-                style={{ ...place(points.at(-1)), width: long }}
+                style={{ ...place(isReady ? points.at(-1) : points[ends[from]]), width: long }}
                 viewBox={`0 0 ${long} 18`}
             >
                 {isScratch ? (

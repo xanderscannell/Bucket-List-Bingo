@@ -65,10 +65,10 @@ Two kinds of thing move, and each has its own physics:
 | | Drawn things | Paper things |
 | --- | --- | --- |
 | What | Scribbles, circles, lines, tallies, lettering | Cards, photos, sheets, cut squares |
-| How | Appear along the stroke, in steps of about 12 per second, like hand-drawn animation | Smooth, with weight: springs, a slight tilt, a settle |
+| How | Grow along the stroke, one after another, at the speed of a pencil | Smooth, with weight: springs, a slight tilt, a settle |
 | Never | Fade in or scale up | Glow, blur, float |
 
-The stepped frame rate is what should keep this from feeling like software. Smooth easing on a pencil line looks digital.
+Strokes were first drawn in steps of 12 per second, like hand-drawn animation. That was dropped for smooth drawing. What keeps it from feeling like software is that real strokes are made in order, at one speed, without easing.
 
 Where the energy goes:
 

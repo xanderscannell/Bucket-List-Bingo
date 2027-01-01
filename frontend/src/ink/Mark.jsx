@@ -1,18 +1,18 @@
-import { memo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import './ink.css';
+import { flatten, pace } from './marks.js';
 
-// Hand-drawn animation runs at about 12 drawings a second
-const FRAME = 1000 / 12;
 // Room around the box for strokes that run over the edge. The mask would cut them off.
 const BLEED = 20;
 
-// Draws strokes one after another when `drawn` turns on, and rubs them out in
+// Draws strokes one after another, each along its length, when `drawn` turns on, and rubs them out in
 // reverse when it turns off. A mark that is drawn from the start just appears.
 // `ink` is 'print' or 'hand', see inks.js.
+// `fixed` is for a mark that never changes, which is a lot less work to show.
 // It covers its nearest positioned parent. `firm` is a hard-pressed pencil, for
 // lines, which show less of the paper than shading does.
 export default memo(function Mark({
-    strokes, width, height, drawn = true, duration = 600, delay = 0, stepped = true, firm = false, ink = 'print', className = ''
+    strokes: allStrokes, fixed = false, width, height, drawn = true, duration = 600, delay = 0, firm = false, ink = 'print', className = ''
 }) {
     // Until it is first drawn a mark has no strokes at all, as a card has hundreds
     const wasDrawn = useRef(drawn);
@@ -21,10 +21,9 @@ export default memo(function Mark({
     wasDrawn.current ||= drawn;
     isStill.current &&= drawn;
 
-    function startOf(index, total) {
-        const time = (index / strokes.length) * total;
-        return Math.round(stepped ? Math.floor(time / FRAME) * FRAME : time);
-    }
+    const strokes = useMemo(() => (fixed ? flatten(allStrokes) : allStrokes), [fixed, allStrokes]);
+    const starts = useMemo(() => pace(strokes), [strokes]);
+    const ms = (part, total) => `${(part * total).toFixed(1)}ms`;
 
     return (
         <svg
@@ -42,10 +41,13 @@ export default memo(function Mark({
                     key={i}
                     d={stroke.d}
                     strokeWidth={stroke.width}
-                    style={{
+                    pathLength={1}
+                    style={fixed ? { opacity: stroke.opacity, transition: 'none' } : {
                         '--opacity': stroke.opacity,
-                        '--draw': `${delay + startOf(i, duration)}ms`,
-                        '--rub': `${startOf(strokes.length - 1 - i, duration / 3)}ms`
+                        '--draw': `${(delay + starts[i] * duration).toFixed(1)}ms`,
+                        '--draw-time': ms(starts[i + 1] - starts[i], duration),
+                        '--rub': ms(1 - starts[i + 1], duration / 3),
+                        '--rub-time': ms(starts[i + 1] - starts[i], duration / 3)
                     }}
                 />
             ))}

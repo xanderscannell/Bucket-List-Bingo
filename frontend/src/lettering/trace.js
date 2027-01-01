@@ -76,6 +76,12 @@ export function traceShading(seed, inside, width, height) {
 
 // Follows the edge of every shape, and every hole. Returns closed loops of points.
 function edges(inside, width, height) {
+    // Look at every pixel once, with an empty border around the picture
+    const wide = width + 2;
+    const filled = new Uint8Array(wide * (height + 2));
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) if (inside(x, y)) filled[(y + 1) * wide + x + 1] = 1;
+    }
     // Each piece of edge between two pixels, by where it starts, letter on its right
     const starts = new Map();
     const add = (x1, y1, x2, y2) => {
@@ -84,11 +90,12 @@ function edges(inside, width, height) {
     };
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
-            if (!inside(x, y)) continue;
-            if (!inside(x, y - 1)) add(x, y, x + 1, y);
-            if (!inside(x + 1, y)) add(x + 1, y, x + 1, y + 1);
-            if (!inside(x, y + 1)) add(x + 1, y + 1, x, y + 1);
-            if (!inside(x - 1, y)) add(x, y + 1, x, y);
+            const at = (y + 1) * wide + x + 1;
+            if (!filled[at]) continue;
+            if (!filled[at - wide]) add(x, y, x + 1, y);
+            if (!filled[at + 1]) add(x + 1, y, x + 1, y + 1);
+            if (!filled[at + wide]) add(x + 1, y + 1, x, y + 1);
+            if (!filled[at - 1]) add(x, y + 1, x, y);
         }
     }
     const loops = [];

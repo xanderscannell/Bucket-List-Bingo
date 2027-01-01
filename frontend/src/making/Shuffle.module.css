@@ -40,11 +40,10 @@
 .hole { fill: var(--paper); }
 .pin { fill: var(--print); }
 
-/* Snipping, at the hand-drawn frame rate */
-.bladeDown { animation: snip-down 166ms step-end infinite; }
-.bladeUp { animation: snip-up 166ms step-end infinite; }
-@keyframes snip-down { 0% { transform: rotate(16deg); } 50% { transform: rotate(3deg); } }
-@keyframes snip-up { 0% { transform: rotate(-16deg); } 50% { transform: rotate(-3deg); } }
+.bladeDown { animation: snip-down 90ms ease-in-out infinite alternate; }
+.bladeUp { animation: snip-up 90ms ease-in-out infinite alternate; }
+@keyframes snip-down { 0% { transform: rotate(16deg); } 100% { transform: rotate(3deg); } }
+@keyframes snip-up { 0% { transform: rotate(-16deg); } 100% { transform: rotate(-3deg); } }
 
 @media (prefers-reduced-motion: reduce) {
     .paper { transition: none; }

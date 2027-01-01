@@ -54,7 +54,7 @@ function Row({ row, year, user }) {
                 <div className={styles.text}>
                     <div className={styles.line}>
                         <span className={styles.name} style={{ '--letters': Math.max(longestWord, 10) }}>
-                            <Lettering seed={`${id}-everyone`} ink={INK.name} tool={isScratch ? 'toothpick' : color}>{name}</Lettering>
+                            <Lettering fixed seed={`${id}-everyone`} ink={INK.name} tool={isScratch ? 'toothpick' : color}>{name}</Lettering>
                         </span>
                         <span className={styles.score}>{scoreOf(row)}</span>
                     </div>

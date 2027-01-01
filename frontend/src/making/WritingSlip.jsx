@@ -7,7 +7,7 @@ import { listLines, nextEmpty, spread } from './writing.js';
 import styles from './WritingSlip.module.css';
 
 const MAX_LENGTH = 200;
-const FRAME = 1000 / 12;
+const LETTER_TIME = 28;
 
 // A piece of paper under one square, to write its words on. It stays the same
 // element while it moves from square to square, so that a phone keeps its
@@ -47,7 +47,7 @@ export default function WritingSlip({ items, index, onWrite, onMove, onClose }) 
         else onMove(next);
     }
 
-    // Pencils an idea in, a few letters at a time
+    // Pencils an idea in, letter by letter
     function giveIdea() {
         clearInterval(penciling.current);
         const idea = pickIdea(items);
@@ -59,10 +59,10 @@ export default function WritingSlip({ items, index, onWrite, onMove, onClose }) 
         }
         let shown = 0;
         penciling.current = setInterval(() => {
-            shown = Math.min(idea.length, shown + 3);
+            shown = Math.min(idea.length, shown + 1);
             setTyped({ index, text: idea.slice(0, shown) });
             if (shown === idea.length) clearInterval(penciling.current);
-        }, FRAME);
+        }, LETTER_TIME);
     }
 
     function handleKey(event) {
