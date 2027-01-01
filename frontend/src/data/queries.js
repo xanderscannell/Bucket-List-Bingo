@@ -15,11 +15,42 @@ export const queryClient = new QueryClient({
 });
 
 const sessionKey = ['session'];
+const usersKey = ['users'];
+const cardsKey = (year) => ['cards', Number(year)];
 const cardKey = (userId, year) => ['card', userId, Number(year)];
 
 export const useSession = () => useQuery({ queryKey: sessionKey, queryFn: api.getSession, staleTime: Infinity });
 
-export const useUser = (userId) => useQuery({ queryKey: ['user', userId], queryFn: () => api.getUser(userId) });
+// Something already loaded with the whole list, to show at once. It is still checked.
+function useFromList(listKey, find) {
+    const client = useQueryClient();
+    return {
+        initialData: () => client.getQueryData(listKey)?.find(find),
+        initialDataUpdatedAt: () => client.getQueryState(listKey)?.dataUpdatedAt
+    };
+}
+
+export const useUsers = () => useQuery({ queryKey: usersKey, queryFn: api.getUsers });
+
+export const useUser = (userId) => useQuery({
+    queryKey: ['user', userId],
+    queryFn: () => api.getUser(userId),
+    ...useFromList(usersKey, user => user.id === userId)
+});
+
+// Everyone's cards for a year
+export const useCards = (year) => useQuery({
+    queryKey: cardsKey(year),
+    queryFn: () => api.getCards(year),
+    enabled: Boolean(year),
+    refetchInterval: CHECK_AGAIN
+});
+
+// For after inviting or deleting someone
+export function useCheckPlayers() {
+    const client = useQueryClient();
+    return () => Promise.all([usersKey, ['cards']].map(queryKey => client.invalidateQueries({ queryKey })));
+}
 
 async function getCardOrNull(userId, year) {
     try {
@@ -34,6 +65,7 @@ async function getCardOrNull(userId, year) {
 export const useCard = (userId, year) => useQuery({
     queryKey: cardKey(userId, year),
     queryFn: () => getCardOrNull(userId, year),
+    ...useFromList(cardsKey(year), card => card.userId === userId),
     refetchInterval: CHECK_AGAIN
 });
 
@@ -44,8 +76,12 @@ export function useShowCard() {
         const queryKey = cardKey(card.userId, card.year);
         // A check that started before the change would bring the old card back
         await client.cancelQueries({ queryKey });
+        await client.cancelQueries({ queryKey: cardsKey(card.year) });
         const isNew = !client.getQueryData(queryKey);
         client.setQueryData(queryKey, card);
+        client.setQueryData(cardsKey(card.year), cards => (
+            cards && [...cards.filter(other => other.userId !== card.userId), card]
+        ));
         return isNew;
     };
 }
@@ -66,6 +102,10 @@ export function useChangePencil(userId) {
     const client = useQueryClient();
     const show = (color) => {
         client.setQueriesData({ queryKey: ['card', userId] }, card => card && { ...card, color });
+        client.setQueriesData({ queryKey: ['cards'] }, cards => (
+            cards?.map(card => (card.userId === userId ? { ...card, color } : card))
+        ));
+        client.setQueryData(usersKey, users => users?.map(user => (user.id === userId ? { ...user, color } : user)));
         client.setQueryData(['user', userId], user => user && { ...user, color });
         client.setQueryData(sessionKey, session => (
             session?.user?.id === userId ? { ...session, user: { ...session.user, color } } : session

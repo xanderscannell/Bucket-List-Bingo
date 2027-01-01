@@ -1,0 +1,57 @@
+/* Index tabs, sticking out from behind the sheet. On a phone they stick up from
+   the bottom of the screen instead, in reach of a thumb. */
+.tabs {
+    position: absolute;
+    inset: 18px 0 auto;
+    display: flex;
+    gap: 8px;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+
+.tab {
+    display: grid;
+    place-items: center;
+    min-height: 50px;
+    padding: 0 20px 4px;
+    border-radius: 9px 9px 0 0;
+    background: var(--back);
+    color: var(--print);
+    font-weight: 700;
+    text-decoration: none;
+    touch-action: manipulation;
+}
+
+.tab[aria-current] { background: var(--paper); font-weight: 800; }
+.tab:focus-visible { outline-offset: -5px; }
+
+@media (hover: hover) and (pointer: fine) {
+    .tab:hover { background: var(--paper); }
+}
+
+@media (max-width: 640px) {
+    .tabs {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 5;
+        justify-content: center;
+        padding: 0 14px;
+        pointer-events: none;
+        view-transition-name: tabs;
+    }
+
+    .tab {
+        flex: 1;
+        min-height: 46px;
+        padding: 0 8px env(safe-area-inset-bottom);
+        box-shadow: 0 -1px 2px rgb(0 0 0 / 0.16), 0 -6px 16px -4px rgb(0 0 0 / 0.3);
+        pointer-events: auto;
+    }
+
+    .tab[aria-current] { min-height: 54px; margin-bottom: 0; }
+    .tab:not([aria-current]) { align-self: end; }
+
+    /* Not in the way of writing, or of a phone's keyboard */
+    :global(body):has([data-writing]) .tabs { display: none; }
+}

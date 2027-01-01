@@ -25,3 +25,11 @@ export const countBingos = (markedCells) => completedLines(markedCells).length;
 export const bingoPositions = (markedCells) => new Set(completedLines(markedCells).flat());
 
 export const hasPhotos = (details) => Boolean(details?.photos?.length);
+
+// How many bingos the card had after each square, in the order they were done.
+// Squares without a date come first: they are from before dates were kept.
+export function bingoHistory({ markedCells, cellDetails }) {
+    const dateOf = (index) => cellDetails[index]?.date ?? '';
+    const inOrder = markedCells.toSorted((a, b) => dateOf(a).localeCompare(dateOf(b)));
+    return inOrder.map((_, i) => countBingos(inOrder.slice(0, i + 1)));
+}

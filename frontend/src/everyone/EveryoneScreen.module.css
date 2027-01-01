@@ -1,0 +1,69 @@
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin: 0 6px clamp(18px, 4vw, 30px);
+}
+
+.header h1 {
+    font-size: clamp(2.2rem, 11vw, 5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-variation-settings: var(--voice-title);
+}
+
+.years { display: flex; gap: 16px; }
+.years a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.empty { margin: 0 6px; }
+
+/* Nothing in here may have a z-index, transform or opacity, for the foil. See ink.css. */
+.race { display: grid; gap: clamp(18px, 4vw, 28px); margin: 0; padding: 0 6px; list-style: none; }
+.player { position: relative; min-width: 0; }
+
+.row {
+    display: grid;
+    grid-template-columns: clamp(66px, 17vw, 112px) minmax(0, 1fr);
+    gap: clamp(12px, 3vw, 24px);
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+    touch-action: manipulation;
+}
+
+.row:focus-visible { outline-offset: 6px; }
+.noCard { aspect-ratio: 1; border: 2px dashed var(--rule); }
+.line { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+
+/* The longest word of a name has to fit beside the score */
+.name {
+    min-width: 0;
+    font-size: min(clamp(1.5rem, 6vw, 2.3rem), calc(min(56vw, 440px) / var(--letters) * 1.35));
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-variation-settings: var(--voice-title);
+}
+
+.score { flex: none; font-weight: 700; }
+
+.news {
+    min-height: 1.45em;
+    margin-top: 5px;
+    overflow: hidden;
+    color: var(--print-soft);
+    font-size: 0.95rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.item { font-variation-settings: var(--voice-people); }
+.besideButton { padding-right: 76px; }
+.managing { margin-top: 14px; }
+.manage { position: absolute; right: 0; bottom: -11px; padding-inline: 4px; font-size: 0.95rem; }
+
+@media (hover: hover) and (pointer: fine) {
+    .row:hover .item, .row:hover .score { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+}

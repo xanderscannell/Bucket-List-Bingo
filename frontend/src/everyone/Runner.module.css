@@ -1,0 +1,27 @@
+.track { position: relative; }
+
+/* One printed tick for each of the 24 squares */
+.ticks {
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    border-bottom: 2px solid var(--rule);
+    border-right: 2px solid var(--rule);
+    background: linear-gradient(90deg, var(--rule) 2px, transparent 2px);
+}
+
+.pencil {
+    position: absolute;
+    height: 18px;
+    overflow: visible;
+    margin-top: -9px;
+    margin-left: -1px;
+    transform: rotate(-9deg);
+    transform-origin: 1px 50%;
+    filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.28));
+}
+
+.color { fill: var(--hand); }
+.wood { fill: #ecd3a8; }
+.edge { fill: none; stroke: rgb(0 0 0 / 0.22); stroke-width: 1.4; }
+.toothpick { fill: #ecd3a8; }

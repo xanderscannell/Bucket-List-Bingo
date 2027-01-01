@@ -15,6 +15,7 @@ import Message from './Message.jsx';
 import PencilPicker from './PencilPicker.jsx';
 import SquareSlip from './SquareSlip.jsx';
 import Tally from './Tally.jsx';
+import ThisDevice from './ThisDevice.jsx';
 
 // How many letters wide the title counts as. Its longest word has to fit on a line.
 function titleWidth(title) {
@@ -63,10 +64,10 @@ function CardSheet({ userId, year }) {
     const isOpen = Boolean(card) && openIndex !== null && openIndex in card.items
         && canOpen(card.markedCells.includes(openIndex));
     const openSquare = useCallback(
-        (index) => navigate(`?square=${index}`, { state: { fromCard: true } }),
+        (index) => navigate(`?square=${index}`, { state: { fromCard: true }, preventScrollReset: true }),
         [navigate]
     );
-    const closeSquare = () => (location.state?.fromCard ? navigate(-1) : setParams({}, { replace: true }));
+    const closeSquare = () => (location.state?.fromCard ? navigate(-1) : setParams({}, { replace: true, preventScrollReset: true }));
 
     const color = card?.color ?? user?.color ?? (isMine ? me.color : undefined);
     const name = card?.userName ?? user?.name ?? (isMine ? me.name : null);
@@ -95,7 +96,7 @@ function CardSheet({ userId, year }) {
     const count = isMade ? card?.markedCells.length ?? 0 : card.items.filter(item => item.trim()).length;
     const title = name ? `${name}’s ${year}` : String(year);
     return (
-        <Desk color={color}>
+        <Desk color={color} transitionName="open-card">
             <title>{title}</title>
             <header className={styles.header}>
                 <h1 style={{ '--letters': titleWidth(title) }}>
@@ -116,7 +117,10 @@ function CardSheet({ userId, year }) {
                 onOpen={openSquare}
             />
             {isMine && (
-                <PencilPicker value={color} onChange={next => changePencil.mutate({ color: next, before: color })} />
+                <div className={styles.mine}>
+                    <ThisDevice user={me} />
+                    <PencilPicker value={color} onChange={next => changePencil.mutate({ color: next, before: color })} />
+                </div>
             )}
             {isOpen && (
                 <SquareSlip key={openIndex} card={card} index={openIndex} canEdit={canEdit} onClosed={closeSquare} />

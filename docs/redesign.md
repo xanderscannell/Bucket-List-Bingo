@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: steps 1 to 5 are done on the `redesign` branch. Next is Everyone (step 6). Written 2026-12-31.
+Status: steps 1 to 6 are done on the `redesign` branch. Next is The year (step 7). Written 2026-12-31.
 
 ## The idea
 
@@ -106,7 +106,16 @@ desk in player's colour
   My card   Everyone   Year
 ```
 
-**2. Everyone.** All the cards laid out on one desk. Replaces Overview, Switch User and the fullscreen card. Standings are pencil tally marks beside each name, and because colour is the score you can see who is ahead before reading them. Open a card and it comes to you.
+**2. Everyone.** A race between pencils, on one sheet. Replaces Overview, Switch User, Players and the fullscreen card.
+
+- Each player's pencil has drawn a line: one step for every square, and a loop at each bingo, where it happened. The pencil gets shorter as it is used. Their small card is beside it, and what they did last is below.
+- The race is drawn once after the app is opened. Later visits only draw new squares.
+- Most squares is first, then most bingos. The desk takes the leader's colour, is striped if several are level, and is grey until someone has done something.
+- A small card comes up and becomes the full sheet when it is opened, and goes back the same way (`transitions.css`).
+- Admins write a name on the blank line at the end to invite someone. "Manage players" shows a button beside each player for links and deleting.
+- "Add a device" and "Sign out" are on your own card, above the pencils.
+
+The tabs to go between screens stick out from behind the sheet, and on phones from the bottom of the screen.
 
 **3. The year.** Replaces the activity feed: finished items by month, with photos as the main event. It is worth opening in December, not just the day after someone posts.
 
@@ -122,7 +131,9 @@ frontend/src/
   paper/      Surfaces: Desk, Sheet, Square, Photo. Tilt, layering, springs
   ui/         Button, Field, Dialog, Tabs. Quiet and accessible
   data/       API calls and queries
-  screens/    Card, Everyone, Year, MakeCard
+  screens/    Card, Home, sign-in, tabs
+  everyone/   The race, and managing players
+  making/     Writing and shuffling a card
   bingo.js    Stays: the rules and their tests
   tokens.css
 ```
@@ -167,6 +178,6 @@ What differs from the plan so far:
 - Motion isn't installed. Browser animations covered the slip and the shuffle, and the pile is a small simulation of our own in `making/pile.js`.
 - The shuffle is in the player's hands: scissors cut the card up, they stir the face-down pile with a finger, and lay the squares out. Nothing is final until then. The server picks the order, so stirring is for fun and can't be used to cheat.
 - Making a card lives in its own folder, `making/`.
-- Everyone (step 6) also has to cover what Players does today: inviting and deleting players, getting links, adding a device, and signing out.
+- Motion still isn't needed: a card growing open uses the browser's view transitions. Browsers without them just switch.
 
 Steps 3 to 8 stay on a `redesign` branch, because a push to `master` deploys. Steps 4 to 6 are the smallest version worth releasing.

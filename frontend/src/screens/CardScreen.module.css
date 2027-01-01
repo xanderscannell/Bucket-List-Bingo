@@ -19,4 +19,5 @@
 
 .years { display: flex; gap: 16px; }
 .years a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.mine { position: relative; } /* for useSlide */
 .waiting { margin: 0 6px 22px; }

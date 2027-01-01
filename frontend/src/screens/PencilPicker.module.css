@@ -1,11 +1,10 @@
 /* The pencils stand in the bottom edge of the sheet, and are cut off there */
 .pencils {
-    position: relative; /* for useSlide */
     --outline: #2a2c31; /* also in scratch art */
     display: flex;
     justify-content: center;
     gap: clamp(2px, 1.2vw, 18px);
-    margin: 18px 0 calc(-1 * clamp(14px, 4vw, 44px));
+    margin: 4px 0 calc(-1 * clamp(14px, 4vw, 44px));
     padding: 0;
     border: 0;
     clip-path: inset(-20px -20px 0);

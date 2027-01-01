@@ -1,0 +1,15 @@
+.link { display: grid; gap: 14px; }
+
+.link input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border: 2px solid var(--print);
+    border-radius: 6px;
+    background: none;
+    text-overflow: ellipsis;
+}
+
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

@@ -192,3 +192,50 @@ export function grid(seed, columns, rows, cellWidth, cellHeight) {
     }
     return strokes;
 }
+
+// A line from left to right, one step for every square done, with a loop where a
+// bingo was made. `bingos` is the number of them after each square. Returns the
+// strokes, the points the pencil passes, and for each number of squares done how
+// many strokes that is.
+export function run(seed, bingos, step, h) {
+    const { between } = seededRandom(seed);
+    const phase = between(0, 6);
+    const base = h - 9;
+    const radius = (h - 16) / 2;
+    const height = (x) => base + Math.sin(x / 23 + phase) * 1.6 + Math.sin(x / 9 + phase * 2) * 0.6;
+    const points = [[0, height(0)]];
+    const ends = [0];
+    bingos.forEach((total, i) => {
+        const loops = total - (bingos[i - 1] ?? 0);
+        const start = i * step;
+        for (let part = 1; part <= 4; part++) points.push([start + (part / 4) * step, height(start + (part / 4) * step)]);
+        const x = start + step;
+        for (let loop = 0; loop < loops; loop++) {
+            // Backwards over the line and round again, a bit beside the last one
+            const r = radius * between(0.85, 1) - loop * 2;
+            const centre = x - loop * r * 0.9;
+            for (let part = 1; part <= 18; part++) {
+                const a = (part / 18) * Math.PI * 2;
+                points.push([centre + Math.sin(a) * r * 0.85 + (part / 18) * (x - centre), height(x) - (1 - Math.cos(a)) * r]);
+            }
+        }
+        ends.push(points.length - 1);
+    });
+    const strokes = points.slice(1).map((to, i) => stroke(points[i], to, 0, between(4.4, 5.6), between(0.85, 1)));
+    return { strokes, points, ends };
+}
+
+// A card seen from far away: its grid, and the finished squares colored in
+export function smallCard(seed, positions) {
+    return positions.flatMap(position => {
+        const random = seededRandom(`${seed}-${position}`);
+        const [x, y] = [(position % 5) * 50, Math.floor(position / 5) * 50];
+        return hatch(random, 50, 50, [], { angle: random.between(-1, -0.55), gap: 6.5, width: 7, opacity: 0.85, reach: [-4, 2] })
+            .map(({ d, ...rest }) => ({ ...rest, d: shift(d, x, y) }));
+    });
+}
+
+const shift = (d, x, y) => {
+    let isX = false;
+    return d.replace(/-?[\d.]+/g, n => round(Number(n) + ((isX = !isX) ? x : y)));
+};

@@ -35,6 +35,16 @@
     background: var(--paper);
 }
 
+/* Room for the tabs, which are behind the sheet on larger screens and at the
+   bottom of a phone */
+@media (min-width: 641px) {
+    .desk { padding-top: 62px; }
+}
+
+@media (max-width: 640px) {
+    .desk { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+
 /* Room for the writing slip under the last row */
 .desk:has([data-writing]) { padding-bottom: 240px; }
 
