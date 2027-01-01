@@ -1,0 +1,35 @@
+/* Fits on both Letter and A4 */
+.page { width: 690px; margin: 0 auto; background: #fff; color: #2a2c31; }
+
+.header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 0 4px 20px; }
+
+.title {
+    margin: 0;
+    font-size: min(3.6rem, calc(900px / var(--letters)));
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variation-settings: var(--voice-title);
+}
+
+.header > div { flex: none; }
+
+/* There is room for bigger words than on screen. A long item gets smaller ones, as
+   nobody can tap it here to read the rest. */
+.page [data-square]:not([data-square='free']) [data-words] {
+    font-size: calc(14.5cqi * min(1, sqrt(48 / max(1, var(--length)))));
+    -webkit-line-clamp: 14;
+}
+
+@media screen {
+    .page { position: fixed; top: 0; left: -2000px; }
+}
+
+@media print {
+    .page { break-inside: avoid; }
+}
+
+/* A page on its side is less high than the card */
+@media print and (orientation: landscape) {
+    .page { zoom: 0.72; }
+}

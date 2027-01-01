@@ -6,8 +6,9 @@ import { RouterProvider } from 'react-router/dom';
 import '@fontsource-variable/shantell-sans/full.css';
 import './tokens.css';
 import './paper/blending.css';
+import './print/print.css';
 import { queryClient } from './data/queries.js';
-import { showLook } from './theme.js';
+import { preparePrinting, showLook } from './theme.js';
 import { preparePaper } from './ink/tooth.js';
 import { prepareBlending } from './paper/blending.js';
 import EveryoneScreen from './everyone/EveryoneScreen.jsx';
@@ -19,6 +20,7 @@ import SignedIn from './screens/SignedIn.jsx';
 showLook();
 preparePaper();
 prepareBlending();
+preparePrinting();
 
 const router = createBrowserRouter(createRoutesFromElements(
     <>

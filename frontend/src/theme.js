@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { createContext, createElement, useContext, useSyncExternalStore } from 'react';
 import { prepareGlitter } from './scratch/glitter.js';
 
 // How this device shows the app: 'paper', or 'scratch' for scratch art, the dark
@@ -16,6 +16,7 @@ function read() {
 }
 
 let hasGlitter = false;
+let isPrinting = false;
 
 export function showLook() {
     // It takes a while to make, so only when it is going to be seen
@@ -23,7 +24,7 @@ export function showLook() {
         prepareGlitter();
         hasGlitter = true;
     }
-    document.documentElement.dataset.look = look;
+    document.documentElement.dataset.look = isPrinting ? 'paper' : look;
 }
 
 export function setLook(next) {
@@ -42,7 +43,25 @@ function subscribe(listener) {
     return () => listeners.delete(listener);
 }
 
-export const useIsScratch = () => useSyncExternalStore(subscribe, () => look) === 'scratch';
+// For a part that looks like paper on every device, such as a printed card
+const PaperOnly = createContext(false);
+export const AlwaysPaper = ({ children }) => createElement(PaperOnly, { value: true }, children);
+
+export function useIsScratch() {
+    const isPaperOnly = useContext(PaperOnly);
+    return useSyncExternalStore(subscribe, () => (isPrinting ? 'paper' : look)) === 'scratch' && !isPaperOnly;
+}
+
+// Scratch art would take a lot of black ink, so it is printed as paper
+export function preparePrinting() {
+    const turn = (on) => {
+        isPrinting = on;
+        showLook();
+        listeners.forEach(listener => listener());
+    };
+    window.addEventListener('beforeprint', () => turn(true));
+    window.addEventListener('afterprint', () => turn(false));
+}
 
 // What marking a square is called with a pencil, and with a toothpick
 const WORDS = {

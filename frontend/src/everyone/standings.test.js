@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bingoHistory } from '../bingo.js';
 import { run } from '../ink/marks.js';
-import { leadingColors, standings } from './standings.js';
+import { latestItem, leadingColors, standings } from './standings.js';
 
 const card = (userName, color, markedCells, more) => (
     { userId: userName, userName, color, markedCells, cellDetails: {}, randomized: true, ...more }
@@ -29,6 +29,12 @@ describe('standings', () => {
         expect(leadingColors(standings([card('A', 'grass', [1]), card('B', 'tomato', [2])]))).toEqual(['grass', 'tomato']);
         expect(leadingColors(standings([card('A', 'grass', []), card('B', 'tomato', [])]))).toEqual([]);
         expect(leadingColors([])).toEqual([]);
+    });
+
+    it('finds what was done last', () => {
+        const items = ['a', 'b', 'c'];
+        expect(latestItem({ items, cellDetails: { 0: { date: '2027-03-01' }, 2: { date: '2027-05-01' }, 1: { date: null } } })).toBe('c');
+        expect(latestItem({ items, cellDetails: {} })).toBe(null);
     });
 });
 

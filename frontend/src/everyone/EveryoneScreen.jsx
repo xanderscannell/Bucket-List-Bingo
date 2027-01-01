@@ -17,7 +17,7 @@ import PlayerSlip from './PlayerSlip.jsx';
 import Runner from './Runner.jsx';
 import SmallCard from './SmallCard.jsx';
 import { nameSeed } from './usePrepareEveryone.js';
-import { leadingColors, standings } from './standings.js';
+import { latestItem, leadingColors, standings } from './standings.js';
 
 function scoreOf({ stage, done, bingos }) {
     if (stage !== 'play') return null;
@@ -35,7 +35,9 @@ function newsOf({ stage, card, done }) {
         const written = card.items.filter(item => item.trim()).length;
         return written === ITEM_COUNT ? 'Ready to shuffle' : `Still writing: ${written} of ${ITEM_COUNT}`;
     }
-    return done === 0 ? 'Nothing yet' : null;
+    if (done === 0) return 'Nothing yet';
+    const latest = latestItem(card);
+    return latest && <>Last: <span className={styles.item}>{latest}</span></>;
 }
 
 // `user` is only given while managing players

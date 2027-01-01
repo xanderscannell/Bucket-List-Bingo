@@ -59,10 +59,16 @@
     text-overflow: ellipsis;
 }
 
+.item { font-variation-settings: var(--voice-people); }
 .besideButton { padding-right: 76px; }
 .managing { margin-top: 14px; }
 .manage { position: absolute; right: 0; bottom: -11px; padding-inline: 4px; font-size: 0.95rem; }
 
 @media (hover: hover) and (pointer: fine) {
-    .row:hover .score { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+    .row:hover .item, .row:hover .score { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+}
+
+@media print {
+    .player { break-inside: avoid; }
+    .managing, .manage { display: none; }
 }

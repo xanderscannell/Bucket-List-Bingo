@@ -46,3 +46,11 @@
 @media (max-width: 640px) {
     .board { margin-inline: -4px; }
 }
+
+@media print {
+    .board { border: 0; background: none; outline: 0; box-shadow: none; }
+    .polaroids { row-gap: 8px; }
+    /* With the tack, which sticks out */
+    .polaroids > li { break-inside: avoid; padding-top: calc(var(--drop) + 20px); }
+    .more { display: none; }
+}

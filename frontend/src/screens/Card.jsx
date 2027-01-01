@@ -33,7 +33,7 @@ const Square = memo(function Square({ index, seed, height, text, words, done, to
             onClick={() => onOpen(index)}
         >
             <Mark ink={INK.shading} key={tool} firm={tool === 'toothpick'} strokes={strokes} width={100} height={height} drawn={done && isDrawn} duration={SCRIBBLE_TIME} />
-            <span className={`${styles.text} ${inkClass('words')}`} data-words>{text}</span>
+            <span className={`${styles.text} ${inkClass('words')}`} style={{ '--length': text.length }} data-words>{text}</span>
             {done && <span className="visually-hidden">, done</span>}
             {!text && <span className="visually-hidden">Empty square {index + 1}</span>}
         </button>
@@ -80,9 +80,11 @@ function Ring({ line, seed, height, words, drawn }) {
 
 // The 5x5 card. Without `card` it is only the ruled grid, for while it loads.
 // `making` is while it is being written, `writing` the square that is, and `isCut` while its squares are in pieces.
-export default function Card({ seed, card, making = false, writing = null, isCut = false, canOpen, onOpen }) {
+// Squares are 100 wide, and `squareHeight` high if it isn't up to the screen.
+export default function Card({ seed, card, making = false, writing = null, isCut = false, squareHeight, canOpen, onOpen }) {
     // Taller squares on phones, where words need the lines
-    const height = useMedia('(max-width: 640px)') ? 136 : 100;
+    const isPhone = useMedia('(max-width: 640px)');
+    const height = squareHeight ?? (isPhone ? 136 : 100);
     const tool = useIsScratch() ? 'toothpick' : 'pencil';
     const isDrawn = useRedraw(tool);
     const gridStrokes = useMemo(() => grid(`${seed}-grid`, 5, 5, 100, height), [seed, height]);

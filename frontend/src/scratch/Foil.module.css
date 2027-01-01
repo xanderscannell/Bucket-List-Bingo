@@ -9,6 +9,10 @@
 }
 
 /* These stay put while the page scrolls, so the colors move through the scratches */
+@media print {
+    .foil { display: none; }
+}
+
 .rainbow, .glitter { position: fixed; inset: -60px; }
 .rainbow { background: var(--rainbow); }
 .glitter { background: var(--glitter) 0 0 / 256px; }

@@ -1,0 +1,23 @@
+.layout { display: grid; gap: 18px; }
+.layout h2 { font-size: 1.8rem; font-weight: 800; line-height: 1.1; outline: none; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.choice {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 14px;
+    border: 2px solid var(--print);
+    border-radius: 6px;
+    background: none;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.picture { position: relative; display: block; width: 100%; max-width: 150px; margin: 0 auto; aspect-ratio: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+    .choice:hover { background: color-mix(in srgb, var(--print) 8%, transparent); }
+}

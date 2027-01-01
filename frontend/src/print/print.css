@@ -1,0 +1,14 @@
+/* On paper there is no desk, and nothing to press. See theme.js for scratch art. */
+@page { margin: 12mm; }
+
+@media print {
+    html, body { background: none; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    nav, form, dialog { display: none !important; }
+
+    /* Strokes stay sharp lines this way. With the grain they become pictures. */
+    .mark { mask: none; }
+
+    /* The card has a page of its own, made for this */
+    body:has(> [data-printed]) > #root { display: none; }
+}

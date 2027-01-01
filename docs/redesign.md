@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: steps 1 to 7 are done on the `redesign` branch. Next is print and clean-up (step 8). Written 2026-12-31.
+Status: steps 1 to 7 are done on the `redesign` branch. Printing is done too. What is left of step 8 is clean-up. Written 2026-12-31.
 
 ## The idea
 
@@ -108,7 +108,7 @@ desk in player's colour
 
 **2. Everyone.** A race between pencils, on one sheet. Replaces Overview, Switch User, Players and the fullscreen card.
 
-- Each player's pencil has drawn a line: one step for every square, and a loop at each bingo, where it happened. The pencil gets shorter as it is used. Their small card is beside it.
+- Each player's pencil has drawn a line: one step for every square, and a loop at each bingo, where it happened. The pencil gets shorter as it is used. Their small card is beside it, and what they did last is below.
 - The race is drawn once after the app is opened. Later visits only draw new squares.
 - Most squares is first, then most bingos. The desk takes the leader's colour, is striped if several are level, and is grey until someone has done something.
 - A small card comes up and becomes the full sheet when it is opened, and goes back the same way (see `paper/blending.js`).
@@ -125,6 +125,12 @@ The tabs to go between screens stick out from behind the sheet, and on phones fr
 - It starts with the last 12. In scratch art the board is black.
 
 **Making a card.** Replaces the 24-field form. You write straight into the blank grid, it saves as you go, and suggestions are there if you get stuck. When all 24 are filled, you cut it up and shuffle.
+
+**Printing** (`print/`). "Print" is below every card, with two choices: as it is now, or blank, to color in by hand.
+
+- The card is laid out again for one page that fits Letter and A4, and is always paper: scratch art would take a lot of black ink. Strokes print as sharp lines, without the grain.
+- Long items get smaller letters instead of being cut off, up to the 200 characters there can be.
+- Printing from the browser's menu gives the same card. Everyone can be printed that way too.
 
 On phones, squares are taller than they are wide. The longest item on the real cards is 43 characters, which does not fit legibly in a 67px square.
 

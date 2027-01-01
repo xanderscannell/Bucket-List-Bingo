@@ -6,6 +6,7 @@ import { INK, inkClass } from '../inks.js';
 import Lettering from '../lettering/Lettering.jsx';
 import Maker from '../making/Maker.jsx';
 import { useDraft } from '../making/useDraft.js';
+import PrintCard from '../print/PrintCard.jsx';
 import Desk from '../paper/Desk.jsx';
 import Button from '../ui/Button.jsx';
 import { creatableYears } from '../years.js';
@@ -116,12 +117,15 @@ function CardSheet({ userId, year }) {
                 canOpen={canOpen}
                 onOpen={openSquare}
             />
-            {isMine && (
-                <div className={styles.mine}>
-                    <ThisDevice user={me} />
-                    <PencilPicker value={color} onChange={next => changePencil.mutate({ color: next, before: color })} />
+            <div className={styles.below}>
+                <div className={styles.tools}>
+                    {card && <PrintCard card={{ ...card, color, userName: name }} />}
+                    {isMine && <ThisDevice user={me} />}
                 </div>
-            )}
+                {isMine && (
+                    <PencilPicker value={color} onChange={next => changePencil.mutate({ color: next, before: color })} />
+                )}
+            </div>
             {isOpen && (
                 <SquareSlip key={openIndex} card={card} index={openIndex} canEdit={canEdit} onClosed={closeSquare} />
             )}
