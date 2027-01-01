@@ -65,7 +65,7 @@ export function preparePrinting() {
 
 // What marking a square is called with a pencil, and with a toothpick
 const WORDS = {
-    paper: { mark: 'Color it in', unmark: 'Rub it out', unmarkAll: 'Rub everything out', markSentence: 'color it in' },
+    paper: { mark: 'Color it in', unmark: 'Erase it', unmarkAll: 'Erase everything', markSentence: 'color it in' },
     scratch: { mark: 'Scratch it off', unmark: 'Cover it up', unmarkAll: 'Cover everything up', markSentence: 'scratch it off' }
 };
 

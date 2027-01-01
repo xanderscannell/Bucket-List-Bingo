@@ -126,7 +126,7 @@ The tabs to go between screens stick out from behind the sheet, and on phones fr
 
 **Making a card.** Replaces the 24-field form. You write straight into the blank grid, it saves as you go, and suggestions are there if you get stuck. When all 24 are filled, you cut it up and shuffle.
 
-**Starting over** (`screens/StartOver.jsx`) is below a card, for its owner and admins: rub everything out, or delete the card. Both first say exactly what is lost. Squares with photos have a tiny print in their corner.
+**Starting over** (`screens/StartOver.jsx`) is below a card, for its owner and admins: erase everything, or delete the card. Both first say exactly what is lost. Squares with photos have a tiny print in their corner.
 
 **Printing** (`print/`). "Print" is below every card, with two choices: as it is now, or blank, to color in by hand.
 
