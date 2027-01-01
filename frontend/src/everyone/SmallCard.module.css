@@ -1,1 +1,4 @@
 .card { position: relative; isolation: isolate; aspect-ratio: 1; background: var(--paper); }
+
+/* Over the other rows, when it is put back. The shadow is as much bigger as the card. */
+.card[data-flying] { z-index: 2; box-shadow: 0 0 1px rgb(0 0 0 / 0.45), 0 2px 5px rgb(0 0 0 / 0.3); }

@@ -17,7 +17,7 @@ export default function Tabs({ me }) {
     return (
         <nav className={styles.tabs} aria-label="Main">
             {tabs.map(([label, to, isHere]) => (
-                <Link key={label} to={to} className={styles.tab} aria-current={isHere ? 'page' : undefined} viewTransition>
+                <Link key={label} to={to} className={styles.tab} aria-current={isHere ? 'page' : undefined}>
                     {label}
                 </Link>
             ))}

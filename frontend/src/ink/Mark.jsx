@@ -57,6 +57,8 @@ export default memo(function Mark({
         [isNeeded, strokes, duration, delay, fixed]
     );
 
+    // Even an empty mark has a mask for the browser to work through
+    if (!isNeeded) return null;
     return (
         <svg
             className={`mark ${drawn ? 'mark-drawn' : ''} ${firm ? 'mark-firm' : ''} mark-${ink} ${isStill.current ? 'mark-still' : ''} ${className}`}

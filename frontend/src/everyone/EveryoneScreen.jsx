@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useOutletContext, useParams, useViewTransitionState } from 'react-router';
+import { Link, useOutletContext, useParams } from 'react-router';
 import { ITEM_COUNT } from '../bingo.js';
 import { useCards, useUsers } from '../data/queries.js';
 import { INK } from '../inks.js';
@@ -43,15 +43,14 @@ function newsOf({ stage, card, done }) {
 function Row({ row, year, user }) {
     const { id, name, color, card } = row;
     const to = `/cards/${id}/${year}`;
-    const isOpening = useViewTransitionState(to);
     const isScratch = useIsScratch();
     const element = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
     const longestWord = Math.max(...name.split(' ').map(word => word.length));
     return (
         <li ref={element} className={styles.player} style={isScratch ? undefined : pencilStyle(color)}>
-            <Link to={to} className={styles.row} viewTransition>
-                {card ? <SmallCard card={card} transitionName={isOpening ? 'open-card' : undefined} /> : <div className={styles.noCard} />}
+            <Link to={to} className={styles.row}>
+                {card ? <SmallCard card={card} /> : <div className={styles.noCard} />}
                 <div className={styles.text}>
                     <div className={styles.line}>
                         <span className={styles.name} style={{ '--letters': Math.max(longestWord, 10) }}>

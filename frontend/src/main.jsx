@@ -5,7 +5,6 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Route } from '
 import { RouterProvider } from 'react-router/dom';
 import '@fontsource-variable/shantell-sans/full.css';
 import './tokens.css';
-import './transitions.css';
 import { queryClient } from './data/queries.js';
 import { showLook } from './theme.js';
 import { preparePaper } from './ink/tooth.js';

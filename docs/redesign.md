@@ -111,7 +111,7 @@ desk in player's colour
 - Each player's pencil has drawn a line: one step for every square, and a loop at each bingo, where it happened. The pencil gets shorter as it is used. Their small card is beside it, and what they did last is below.
 - The race is drawn once after the app is opened. Later visits only draw new squares.
 - Most squares is first, then most bingos. The desk takes the leader's colour, is striped if several are level, and is grey until someone has done something.
-- A small card comes up and becomes the full sheet when it is opened, and goes back the same way (`transitions.css`).
+- A small card comes up and becomes the full sheet when it is opened, and goes back the same way (`paper/useFlight.js`).
 - Admins write a name on the blank line at the end to invite someone. "Manage players" shows a button beside each player for links and deleting.
 - "Add a device" and "Sign out" are on your own card, above the pencils.
 
@@ -178,6 +178,6 @@ What differs from the plan so far:
 - Motion isn't installed. Browser animations covered the slip and the shuffle, and the pile is a small simulation of our own in `making/pile.js`.
 - The shuffle is in the player's hands: scissors cut the card up, they stir the face-down pile with a finger, and lay the squares out. Nothing is final until then. The server picks the order, so stirring is for fun and can't be used to cheat.
 - Making a card lives in its own folder, `making/`.
-- Motion still isn't needed: a card growing open uses the browser's view transitions. Browsers without them just switch.
+- Motion still isn't needed: a card growing open is one element moved by a browser animation. The browser's view transitions did it first, but they blend two pictures of the whole window in every frame, which is about 25 frames a second without a graphics card, as in the Claude app's browser pane.
 
 Steps 3 to 8 stay on a `redesign` branch, because a push to `master` deploys. Steps 4 to 6 are the smallest version worth releasing.

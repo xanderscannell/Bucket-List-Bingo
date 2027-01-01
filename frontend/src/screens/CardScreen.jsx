@@ -96,7 +96,7 @@ function CardSheet({ userId, year }) {
     const count = isMade ? card?.markedCells.length ?? 0 : card.items.filter(item => item.trim()).length;
     const title = name ? `${name}’s ${year}` : String(year);
     return (
-        <Desk color={color} transitionName="open-card">
+        <Desk color={color} flightId={`${userId}/${year}`}>
             <title>{title}</title>
             <header className={styles.header}>
                 <h1 style={{ '--letters': titleWidth(title) }}>
