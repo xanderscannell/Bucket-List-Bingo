@@ -1,0 +1,48 @@
+/* Framed in the same wood as the pencils */
+.board {
+    position: relative;
+    max-width: 980px;
+    margin: clamp(20px, 4vw, 44px) auto 0;
+    padding: clamp(22px, 4vw, 40px) clamp(12px, 3vw, 34px) clamp(28px, 4vw, 44px);
+    border: clamp(8px, 1.6vw, 14px) solid #ecc99a;
+    background: #cb9a62 0 0 / 240px;
+    outline: 2px solid #2a2c31;
+    box-shadow: inset 0 0 0 2px #2a2c31, inset 0 5px 10px rgb(50 28 8 / 0.4), var(--paper-shadow);
+}
+
+:global([data-look='scratch']) .board {
+    border-color: #33323a;
+    background-color: #1c1b1f;
+    outline-color: var(--print);
+    box-shadow: inset 0 0 0 2px var(--print);
+}
+
+.polaroids {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(136px, 21vw, 188px), 1fr));
+    gap: clamp(20px, 3vw, 34px) clamp(14px, 2.6vw, 32px);
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.more { display: flex; justify-content: center; margin-top: 34px; }
+.more button { border-color: transparent; background: var(--paper); box-shadow: 0 1px 2px rgb(40 22 5 / 0.45), 0 6px 10px -4px rgb(40 22 5 / 0.5); }
+
+.note {
+    --tack: 50%;
+    --hand: #e23d28;
+    position: relative;
+    max-width: 300px;
+    margin: 6px auto;
+    padding: 18px 20px;
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgb(40 22 5 / 0.45), 0 7px 12px -4px rgb(40 22 5 / 0.5);
+    rotate: -1.5deg;
+}
+
+/* As wide as the screen, as every bit counts there */
+@media (max-width: 640px) {
+    .board { margin-inline: -4px; }
+}

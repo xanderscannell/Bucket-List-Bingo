@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: steps 1 to 6 are done on the `redesign` branch. Next is The year (step 7). Written 2026-12-31.
+Status: steps 1 to 7 are done on the `redesign` branch. Next is print and clean-up (step 8). Written 2026-12-31.
 
 ## The idea
 
@@ -84,7 +84,7 @@ No confetti, and nothing moves by itself while you read. With reduced motion on,
 
 ### Avoiding kitsch
 
-No fake wood, torn edges, coffee stains, pushpins, spiral binding or curled corners. Paper is flat colour plus a little grain. Hand-drawn wobble goes on marks people make, not on every button and border.
+No fake wood, torn edges, coffee stains, spiral binding or curled corners. The corkboard is the one exception, with its tacks: it is drawn flat with an outline, like the pencils, not as a photo of cork. Paper is flat colour plus a little grain. Hand-drawn wobble goes on marks people make, not on every button and border.
 
 ## Screens
 
@@ -108,7 +108,7 @@ desk in player's colour
 
 **2. Everyone.** A race between pencils, on one sheet. Replaces Overview, Switch User, Players and the fullscreen card.
 
-- Each player's pencil has drawn a line: one step for every square, and a loop at each bingo, where it happened. The pencil gets shorter as it is used. Their small card is beside it, and what they did last is below.
+- Each player's pencil has drawn a line: one step for every square, and a loop at each bingo, where it happened. The pencil gets shorter as it is used. Their small card is beside it.
 - The race is drawn once after the app is opened. Later visits only draw new squares.
 - Most squares is first, then most bingos. The desk takes the leader's colour, is striped if several are level, and is grey until someone has done something.
 - A small card comes up and becomes the full sheet when it is opened, and goes back the same way (see `paper/blending.js`).
@@ -117,7 +117,12 @@ desk in player's colour
 
 The tabs to go between screens stick out from behind the sheet, and on phones from the bottom of the screen.
 
-**3. The year.** Replaces the activity feed: finished items by month, with photos as the main event. It is worth opening in December, not just the day after someone posts.
+**3. The year** is on the same page, below the race: a corkboard with a polaroid of everything that was done, the newest first. It replaces the activity feed (`board/`).
+
+- Without a photo, the picture is the colored in square itself. More photos are more prints behind the first. The tack has the color of the player's pencil.
+- A tap opens the story there and then, with all photos. Your own can be changed there too.
+- It needs no request of its own: the race has loaded the cards already. Squares without a date aren't on it.
+- It starts with the last 12. In scratch art the board is black.
 
 **Making a card.** Replaces the 24-field form. You write straight into the blank grid, it saves as you go, and suggestions are there if you get stuck. When all 24 are filled, you cut it up and shuffle.
 
@@ -167,7 +172,7 @@ The site also has no accounts: anyone who can reach it can edit or delete any ca
 4. **My card**, including the square sheet and the bingo ring.
 5. **Making a card**, including the shuffle.
 6. **Everyone.**
-7. **The year.**
+7. **The year**, as the corkboard on Everyone.
 8. **Print and clean-up.** The dark look is already done.
 
 If people will be filling in 2027 cards this week, do the years part of step 2 first.

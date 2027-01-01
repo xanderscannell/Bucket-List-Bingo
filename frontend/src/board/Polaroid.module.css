@@ -1,0 +1,105 @@
+.place { min-width: 0; padding-top: var(--drop); }
+
+/* Hangs from the tack, and swings on it */
+.polaroid {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transform: rotate(var(--tilt));
+    transform-origin: var(--tack) 6px;
+    transition: transform 900ms linear(0, 0.6 9%, 1.28 19%, 1.3 23%, 0.87 38%, 0.86 42%, 1.06 58%, 0.97 78%, 1);
+}
+
+.print {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    padding: 9px 9px 12px;
+    background: #fdfefc;
+    box-shadow: 0 1px 2px rgb(40 22 5 / 0.45), 0 7px 12px -4px rgb(40 22 5 / 0.5);
+}
+
+/* More photos are more prints behind it */
+.several::before {
+    content: '';
+    position: absolute;
+    inset: 2px 2px 8px;
+    background: #f1f2ef;
+    box-shadow: 0 1px 2px rgb(40 22 5 / 0.45), 0 5px 9px -3px rgb(40 22 5 / 0.45);
+    transform: rotate(var(--behind));
+    transform-origin: var(--tack) 6px;
+}
+
+.picture { position: relative; display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+img.picture { background: #d9dcd8; }
+
+.square {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 7%;
+    container-type: inline-size;
+    outline: 2px solid var(--print);
+    outline-offset: -1px;
+    text-align: center;
+}
+
+.words {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    font-size: clamp(0.8rem, 12cqi, 1.35rem);
+    font-weight: 700;
+    line-height: 1.16;
+    font-variation-settings: var(--voice-people);
+    text-wrap: balance;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+}
+
+.label { display: grid; gap: 4px; padding: 9px 2px 0; line-height: 1.25; font-variation-settings: var(--voice-people); }
+
+.item, .notes {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.item { font-size: 1.1rem; font-weight: 750; line-height: 1.15; }
+.notes { -webkit-line-clamp: 2; font-size: 0.95rem; }
+.who { font-size: 0.95rem; overflow-wrap: anywhere; }
+.who b { font-weight: 800; }
+.who time { color: var(--print-soft); }
+
+.tack { position: absolute; top: -8px; left: calc(var(--tack) - 13px); width: 26px; overflow: visible; }
+.shade { fill: rgb(0 0 0 / 0.28); }
+.head { fill: var(--hand); stroke: #2a2c31; stroke-width: 1.8; }
+.top { fill: rgb(255 255 255 / 0.34); }
+
+@media (hover: hover) and (pointer: fine) {
+    .polaroid:hover { transform: rotate(calc(var(--tilt) * -0.5)); }
+}
+
+:global([data-look='scratch']) .print,
+:global([data-look='scratch']) .several::before { background: #0d0d10; outline: 1.5px solid #55535d; outline-offset: -1.5px; }
+/* Fixed backgrounds don't work on something that is turned */
+:global([data-look='scratch']) .who b:global(.ink-hand) { background-attachment: scroll; background-size: 256px, 1300px 400px; background-position: 0 0, var(--shift) 0; }
+:global([data-look='scratch']) .head { fill: #f1f1ee; }
+
+@media (prefers-reduced-motion: reduce) {
+    .polaroid { transition: none; }
+}

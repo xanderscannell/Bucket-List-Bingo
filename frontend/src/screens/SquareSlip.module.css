@@ -11,6 +11,9 @@
     outline: none;
 }
 
+.who { margin-top: 4px; font-size: 1.15rem; }
+.who b { font-weight: 800; }
+
 .field { display: grid; justify-items: start; gap: 4px; font-weight: 650; }
 
 .field input {

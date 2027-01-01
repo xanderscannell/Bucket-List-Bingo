@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useOutletContext, useParams, useViewTransitionState } from 'react-router';
 import { ITEM_COUNT } from '../bingo.js';
+import Board from '../board/Board.jsx';
 import { useCards, useUsers } from '../data/queries.js';
 import { INK } from '../inks.js';
 import Lettering from '../lettering/Lettering.jsx';
@@ -16,7 +17,7 @@ import PlayerSlip from './PlayerSlip.jsx';
 import Runner from './Runner.jsx';
 import SmallCard from './SmallCard.jsx';
 import { nameSeed } from './usePrepareEveryone.js';
-import { latestItem, leadingColors, standings } from './standings.js';
+import { leadingColors, standings } from './standings.js';
 
 function scoreOf({ stage, done, bingos }) {
     if (stage !== 'play') return null;
@@ -34,9 +35,7 @@ function newsOf({ stage, card, done }) {
         const written = card.items.filter(item => item.trim()).length;
         return written === ITEM_COUNT ? 'Ready to shuffle' : `Still writing: ${written} of ${ITEM_COUNT}`;
     }
-    if (done === 0) return 'Nothing yet';
-    const latest = latestItem(card);
-    return latest && <>Last: <span className={styles.item}>{latest}</span></>;
+    return done === 0 ? 'Nothing yet' : null;
 }
 
 // `user` is only given while managing players
@@ -45,6 +44,7 @@ function Row({ row, year, user }) {
     const to = `/cards/${id}/${year}`;
     const isOpening = useViewTransitionState(to);
     const isScratch = useIsScratch();
+    const news = newsOf(row);
     const element = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
     const longestWord = Math.max(...name.split(' ').map(word => word.length));
@@ -60,7 +60,7 @@ function Row({ row, year, user }) {
                         <span className={styles.score}>{scoreOf(row)}</span>
                     </div>
                     {card?.randomized && <Runner card={card} />}
-                    <p className={`${styles.news} ${user ? styles.besideButton : ''}`}>{newsOf(row)}</p>
+                    {(news || user) && <p className={`${styles.news} ${user ? styles.besideButton : ''}`}>{news}</p>}
                 </div>
             </Link>
             {user && (
@@ -84,6 +84,7 @@ export default function EveryoneScreen() {
     const year = Number(params.year) || latestYear;
     const cards = useCards(year);
 
+
     const failed = [users, cards].find(query => query.error && !query.data);
     if (failed) {
         return (
@@ -100,7 +101,7 @@ export default function EveryoneScreen() {
     const colors = leadingColors(rows ?? []);
     const title = year ? `Everyone’s ${year}` : 'Everyone';
     return (
-        <Desk colors={colors.length ? colors : undefined}>
+        <Desk colors={colors.length ? colors : undefined} loose={rows?.length > 0 && <Board cards={cards.data} canEdit={userId => isAdmin || userId === me.id} />}>
             <title>{title}</title>
             <header className={styles.header}>
                 <h1>{title}</h1>

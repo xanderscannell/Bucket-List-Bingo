@@ -50,5 +50,3 @@ export const saveSquare = (userId, year, itemIndex, details) =>
     request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'PUT', details);
 export const unmarkSquare = (userId, year, itemIndex) =>
     request(`${cardPath(userId, year)}/squares/${itemIndex}`, 'DELETE');
-
-export const getActivityFeed = () => request('/activity/feed');

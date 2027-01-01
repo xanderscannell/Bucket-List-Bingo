@@ -3,6 +3,8 @@ import * as api from '../api.js';
 import { useShowCard } from '../data/queries.js';
 import Prints from '../paper/Prints.jsx';
 import Slip from '../paper/Slip.jsx';
+import { inkClass } from '../inks.js';
+import { pencilStyle } from '../pencils.js';
 import Button from '../ui/Button.jsx';
 import { useWords } from '../theme.js';
 import { compressImage, longDate, today } from '../utils.js';
@@ -32,8 +34,9 @@ function Story({ details }) {
 }
 
 // One square, picked up off the card: its story, and the way to color it in.
-// onClosed is called once the slip is back down.
-export default function SquareSlip({ card, index, canEdit, onClosed }) {
+// onClosed is called once the slip is back down. Away from the card, `who` says
+// whose it is, and `origin` returns what it was picked up from.
+export default function SquareSlip({ card, index, who, canEdit, origin, onClosed }) {
     const slip = useRef(null);
     const showCard = useShowCard();
     const words = useWords();
@@ -150,11 +153,14 @@ export default function SquareSlip({ card, index, canEdit, onClosed }) {
         <Slip
             ref={slip}
             label={card.items[index]}
-            origin={() => document.querySelector(`[data-square="${index}"]`)}
+            origin={origin ?? (() => document.querySelector(`[data-square="${index}"]`))}
             onAskClose={askClose}
         >
             <div className={styles.layout}>
-                <h2 className={styles.item} tabIndex={-1} data-focus>{card.items[index]}</h2>
+                <div>
+                    <h2 className={styles.item} tabIndex={-1} data-focus>{card.items[index]}</h2>
+                    {who && <p className={styles.who} style={pencilStyle(card.color)}><b className={inkClass('name')}>{who}</b></p>}
+                </div>
                 {canEdit ? (
                     <>
                         <label className={styles.field}>

@@ -11,6 +11,12 @@ export function longDate(dateString) {
     return new Date(year, month - 1, day).toLocaleDateString('en-US', { dateStyle: 'long' });
 }
 
+// Such as Feb 14
+export function shortDate(dateString) {
+    const [year, month, day] = dateString.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 export function timeAgo(dateString, now = new Date()) {
     const [year, month, day] = dateString.split('-').map(Number);
     const date = new Date(year, month - 1, day);

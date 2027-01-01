@@ -13,9 +13,10 @@ function stripes(colors) {
 }
 
 // The whole page: a desk in a player's color, with one sheet of paper on it.
-// The desk is striped if there are more `colors`. `flightId` is for
-// moving the sheet from one screen to the next, see useFlight.js.
-export default function Desk({ color, colors = [color], flightId, children }) {
+// The desk is striped if there are more `colors`. `loose` is what else is on it,
+// below the sheet. `flightId` is for moving the sheet from one screen to the next,
+// see useFlight.js.
+export default function Desk({ color, colors = [color], flightId, loose, children }) {
     const isScratch = useIsScratch();
     const sheet = useRef(null);
     useFlight(sheet, flightId);
@@ -27,6 +28,7 @@ export default function Desk({ color, colors = [color], flightId, children }) {
                 <Foil />
                 {children}
             </div>
+            {loose}
         </main>
     );
 }

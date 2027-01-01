@@ -3,7 +3,7 @@ import Button from '../ui/Button.jsx';
 import styles from './Prints.module.css';
 
 // New photos are data URLs, which have no thumbnail
-const thumbnail = (photo) => (photo.startsWith('data:') ? photo : `${photo}/thumb`);
+export const thumbnail = (photo) => (photo.startsWith('data:') ? photo : `${photo}/thumb`);
 const TILTS = [-2.2, 1.4, -0.8, 2.4, -1.6, 0.9];
 
 function Viewer({ photos, start, onClose }) {
