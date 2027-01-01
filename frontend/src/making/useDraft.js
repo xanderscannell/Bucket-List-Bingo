@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import * as api from '../api.js';
 import { useShowCard } from '../data/queries.js';
+import { oneAtATime } from './oneAtATime.js';
 
 const PAUSE = 700;
 const TRY_AGAIN = 5000;
@@ -14,12 +15,11 @@ export function useDraft(userId, year) {
     const [edited, setEdited] = useState(null);
     const [failed, setFailed] = useState(false);
     const unsaved = useRef(null);
-    const saving = useRef(null);
     const timer = useRef(null);
 
     // Saves until nothing is unsaved. Resolves to whether that worked.
-    const save = useCallback(() => {
-        async function run() {
+    const save = useMemo(() => {
+        const run = oneAtATime(async () => {
             try {
                 while (unsaved.current) {
                     const items = unsaved.current;
@@ -42,13 +42,12 @@ export function useDraft(userId, year) {
                 // Trying again won't help if the server has said no
                 if (!(error.status < 500)) timer.current = setTimeout(save, TRY_AGAIN);
                 return false;
-            } finally {
-                saving.current = null;
             }
-        }
-        clearTimeout(timer.current);
-        saving.current ??= run();
-        return saving.current;
+        });
+        return () => {
+            clearTimeout(timer.current);
+            return run();
+        };
     }, [userId, year]);
 
     const write = useCallback((items) => {

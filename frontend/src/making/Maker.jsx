@@ -74,8 +74,10 @@ export default function Maker({ seed, card: latest, draft, canMake, canOpen, onO
         } catch (error) {
             console.error('Error shuffling card:', error);
             if (error.status === 409) {
-                // Shuffled on another device
-                await showCard(await api.getCard(card.userId, card.year));
+                // Shuffled on another device, or squares are missing on the server
+                const current = await api.getCard(card.userId, card.year).catch(() => null);
+                if (current) await showCard(current);
+                if (!current?.randomized) setProblem('The shuffle didn’t work. Check your squares, then try again.');
                 setStage(null);
                 return;
             }
@@ -104,7 +106,7 @@ export default function Maker({ seed, card: latest, draft, canMake, canOpen, onO
                 <>
                     <p>Give the pile a stir, then lay the squares out. That’s your order for the whole year.</p>
                     <Button kind="hand" disabled={stage !== 'piled'} onClick={layOut}>Lay them out</Button>
-                    <Button kind="quiet" disabled={stage !== 'piled'} onClick={putBack}>Put it back</Button>
+                    <Button kind="quiet" disabled={stage !== 'piled'} onClick={putBack}>Cancel the shuffle</Button>
                 </>
             );
         }
