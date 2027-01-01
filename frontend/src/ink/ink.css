@@ -26,9 +26,18 @@
 }
 
 .mark path {
-    /* A dash as long as the stroke, which slides along it. Opacity hides the round
-       end of a dash that hasn't started. */
     opacity: 0;
+    transition: opacity 0s linear var(--rub);
+}
+
+.mark-drawn path {
+    opacity: var(--opacity);
+    transition-delay: var(--draw);
+}
+
+/* A dash as long as the stroke, which slides along it. Opacity hides the round end
+   of a dash that hasn't started. */
+.mark .mark-grows {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     transition:
@@ -36,21 +45,21 @@
         opacity 0s linear calc(var(--rub) + var(--rub-time));
 }
 
-.mark-drawn path {
-    opacity: var(--opacity);
+.mark-drawn .mark-grows {
     stroke-dashoffset: 0;
     transition:
         stroke-dashoffset var(--draw-time) linear var(--draw),
         opacity 0s linear var(--draw);
 }
 
-.mark-still path { stroke-dasharray: none; }
+.mark-still .mark-grows { stroke-dasharray: none; }
 
 /* Strokes that have only just been made start out invisible */
 @starting-style {
-    .mark-drawn:not(.mark-still) path { opacity: 0; stroke-dashoffset: 1; }
+    .mark-drawn:not(.mark-still) path { opacity: 0; }
+    .mark-drawn:not(.mark-still) .mark-grows { stroke-dashoffset: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mark path, .mark-drawn path { transition: none; }
+    .mark path, .mark .mark-grows { transition: none; }
 }

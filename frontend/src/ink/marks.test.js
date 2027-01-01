@@ -61,9 +61,22 @@ test('a line with nothing in its way stays whole, and one inside a word goes', (
     expect(goAround([0, 46], [100, 46], words, 1, random)).toEqual([[[0, 46], [19, 46]], [[81, 46], [100, 46]]]);
 });
 
-test('the pencil moves at one speed', () => {
-    expect(pace([{ d: 'M0 0Q5 0 10 0' }, { d: 'M10 0Q10 -15 10 -30' }])).toEqual([0, 0.25, 1]);
-    expect(pace([])).toEqual([0]);
+test('strokes start one after another', () => {
+    expect(pace([{}, {}, {}, {}])).toEqual([0, 0.25, 0.5, 0.75, 1]);
+    expect(pace([{ at: 0.5 }, { at: 0.75 }])).toEqual([0, 0.5, 1]);
+    expect(pace([])).toEqual([1]);
+});
+
+test('color spreads as evenly around words as without them', () => {
+    const words = [{ x: 10, y: 50, w: 80, h: 14 }, { x: 20, y: 68, w: 60, h: 14 }];
+    for (const draw of [scribble, scratch]) {
+        for (const strokes of [draw('sam', 100, 136), draw('sam', 100, 136, words)]) {
+            const starts = pace(strokes);
+            expect(starts).toEqual(starts.toSorted((a, b) => a - b));
+            const gaps = starts.slice(1).map((start, i) => start - starts[i]);
+            expect(Math.max(...gaps)).toBeLessThan(0.06);
+        }
+    }
 });
 
 test('a flattened mark has all its strokes, in few paths', () => {

@@ -1,20 +1,30 @@
 import { seededRandom } from './random.js';
 
 // Every mark is a list of short strokes in drawing order: { d, width, opacity }.
-// Drawing a mark means growing its strokes one after another.
+// Drawing a mark means showing its strokes one after another.
 
 const round = (n) => Math.round(n * 10) / 10;
 const point = ([x, y]) => `${round(x)} ${round(y)}`;
 
 // When each stroke starts, as a part from 0 to 1 of the time the whole mark takes,
-// and at the end a 1. The pencil moves at one speed, so long strokes take longer.
+// and at the end a 1. Strokes take turns of the same length, unless the mark says
+// when they start with `at`. Any last part of a mark can be drawn on its own.
 export function pace(strokes) {
-    let length = 0;
-    const starts = [0, ...strokes.map(({ d }) => {
-        const numbers = d.match(/-?[\d.]+/g).map(Number);
-        return (length += Math.hypot(numbers.at(-2) - numbers[0], numbers.at(-1) - numbers[1]));
-    })];
-    return starts.map(start => (length ? start / length : 0));
+    const first = strokes[0]?.at ?? 0;
+    return [...strokes.map(({ at }, i) => (at === undefined ? i / strokes.length : (at - first) / (1 - first))), 1];
+}
+
+// Passes of shading, one after another. In each, `at` counts lines. Every line gets
+// the same time, also if words split it up, so that the color spreads evenly.
+function inTurn(...passes) {
+    const lengths = passes.map(pass => Math.floor(pass.at(-1)?.at ?? -1) + 1);
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    let before = 0;
+    return passes.flatMap((pass, i) => {
+        const start = before;
+        before += lengths[i];
+        return pass.map(stroke => ({ ...stroke, at: (start + stroke.at) / total }));
+    });
 }
 
 // The same mark in as few paths as possible, for when it is never drawn or rubbed
@@ -107,7 +117,11 @@ function hatch(random, w, h, boxes, { angle, gap, width, opacity, reach }) {
         const end = [to[0] + ux * miss, to[1] + uy * miss];
         const [bow, pressure, shade] = [between(-2.5, 2.5), width * between(0.8, 1.2), opacity * between(0.75, 1.1)];
         const parts = goAround(pen ?? from, end, boxes, width / 2 + 0.8, random);
-        for (const [a, b] of parts) strokes.push(stroke(a, b, parts.length > 1 ? 0 : bow, pressure, shade));
+        const length = Math.hypot(end[0] - (pen ?? from)[0], end[1] - (pen ?? from)[1]) || 1;
+        for (const [a, b] of parts) {
+            const along = Math.hypot(a[0] - (pen ?? from)[0], a[1] - (pen ?? from)[1]) / length;
+            strokes.push({ ...stroke(a, b, parts.length > 1 ? 0 : bow, pressure, shade), at: lines - 1 + Math.min(0.99, along) });
+        }
         pen = end;
     }
     return strokes;
@@ -124,11 +138,11 @@ function behind(words, seed, w, h, options) {
 export function scribble(seed, w, h, words = []) {
     const random = seededRandom(seed);
     const angle = random.between(-1.0, -0.55);
-    return [
-        ...behind(words, seed, w, h, { angle, gap: 5.4, width: 5.2, opacity: 0.26, reach: [-4, 4] }),
-        ...hatch(random, w, h, words, { angle, gap: 5.4, width: 5.2, opacity: 0.55, reach: [-4, 4] }),
-        ...hatch(random, w, h, words, { angle: angle + random.between(0.2, 0.4), gap: 11, width: 4, opacity: 0.5, reach: [-14, 1] })
-    ];
+    return inTurn(
+        behind(words, seed, w, h, { angle, gap: 5.4, width: 5.2, opacity: 0.26, reach: [-4, 4] }),
+        hatch(random, w, h, words, { angle, gap: 5.4, width: 5.2, opacity: 0.55, reach: [-4, 4] }),
+        hatch(random, w, h, words, { angle: angle + random.between(0.2, 0.4), gap: 11, width: 4, opacity: 0.5, reach: [-14, 1] })
+    );
 }
 
 // Scratches a w x h box off a coating: thinner and sharper than a pencil, and the
@@ -136,11 +150,11 @@ export function scribble(seed, w, h, words = []) {
 export function scratch(seed, w, h, words = []) {
     const random = seededRandom(seed);
     const angle = random.between(-1.0, -0.55);
-    return [
-        ...behind(words, seed, w, h, { angle, gap: 5.2, width: 2.7, opacity: 0.3, reach: [-6, 4] }),
-        ...hatch(random, w, h, words, { angle, gap: 5.2, width: 2.7, opacity: 1, reach: [-6, 4] }),
-        ...hatch(random, w, h, words, { angle: angle + random.between(0.25, 0.5), gap: 13, width: 1.8, opacity: 1, reach: [-22, 3] })
-    ];
+    return inTurn(
+        behind(words, seed, w, h, { angle, gap: 5.2, width: 2.7, opacity: 0.3, reach: [-6, 4] }),
+        hatch(random, w, h, words, { angle, gap: 5.2, width: 2.7, opacity: 1, reach: [-6, 4] }),
+        hatch(random, w, h, words, { angle: angle + random.between(0.25, 0.5), gap: 13, width: 1.8, opacity: 1, reach: [-22, 3] })
+    );
 }
 
 // Rings everything between two points, overlapping where the ends meet, and
@@ -178,7 +192,8 @@ export function ring(seed, from, to, radius, end, words = []) {
         const isWhole = parts.length === 1 && parts[0][0] === points[i];
         // A short bit left between two words looks like a slip of the pencil
         return parts.filter(([a, b]) => isWhole || Math.hypot(b[0] - a[0], b[1] - a[1]) > 9)
-            .map(([a, b]) => stroke(a, b, 0, 6 * pressure));
+            // The pencil goes on at the same speed where it is lifted
+            .map(([a, b]) => ({ ...stroke(a, b, 0, 6 * pressure), at: t }));
     });
 }
 
@@ -245,7 +260,15 @@ export function run(seed, bingos, step, h) {
         }
         ends.push(points.length - 1);
     });
-    const strokes = points.slice(1).map((to, i) => stroke(points[i], to, 0, between(4.4, 5.6), between(0.85, 1)));
+    // At one speed, which the pencil beside it has as well
+    const lengths = points.slice(1).map((to, i) => Math.hypot(to[0] - points[i][0], to[1] - points[i][1]));
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    let before = 0;
+    const strokes = points.slice(1).map((to, i) => {
+        const at = before / total;
+        before += lengths[i];
+        return { ...stroke(points[i], to, 0, between(4.4, 5.6), between(0.85, 1)), at };
+    });
     return { strokes, points, ends };
 }
 

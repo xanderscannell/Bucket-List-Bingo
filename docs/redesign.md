@@ -65,10 +65,10 @@ Two kinds of thing move, and each has its own physics:
 | | Drawn things | Paper things |
 | --- | --- | --- |
 | What | Scribbles, circles, lines, tallies, lettering | Cards, photos, sheets, cut squares |
-| How | Grow along the stroke, one after another, at the speed of a pencil | Smooth, with weight: springs, a slight tilt, a settle |
+| How | Spread evenly, a stroke at a time, about 50 a second. Long single lines grow along their length | Smooth, with weight: springs, a slight tilt, a settle |
 | Never | Fade in or scale up | Glow, blur, float |
 
-Strokes were first drawn in steps of 12 per second, like hand-drawn animation. That was dropped for smooth drawing. What keeps it from feeling like software is that real strokes are made in order, at one speed, without easing.
+Strokes were first drawn in steps of 12 per second, like hand-drawn animation. That was dropped for smooth drawing. What keeps it from feeling like software is that real strokes are made in order, without easing. In shading every line takes the same time, whatever its length and also when words split it, as in the first study: at one pencil speed it rushed through the corners and felt restless.
 
 Where the energy goes:
 

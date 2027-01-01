@@ -2,10 +2,15 @@ import { memo, useMemo, useRef } from 'react';
 import './ink.css';
 import { flatten, pace } from './marks.js';
 
+// A stroke that takes longer than this, such as a ruled line, grows along its
+// length. Those of marks that set their own times don't. The short ones are
+// shown whole: dozens of them a second make one smooth movement, and seeing each go
+// back and forth would only make it restless.
+const GROWS = 40;
 // Room around the box for strokes that run over the edge. The mask would cut them off.
 const BLEED = 20;
 
-// Draws strokes one after another, each along its length, when `drawn` turns on, and rubs them out in
+// Draws strokes one after another when `drawn` turns on, and rubs them out in
 // reverse when it turns off. A mark that is drawn from the start just appears.
 // `ink` is 'print' or 'hand', see inks.js.
 // `fixed` is for a mark that never changes, which is a lot less work to show.
@@ -38,6 +43,7 @@ export default memo(function Mark({
         >
             {wasDrawn.current && strokes.map((stroke, i) => (
                 <path
+                    className={!fixed && stroke.at === undefined && (starts[i + 1] - starts[i]) * duration > GROWS ? 'mark-grows' : undefined}
                     key={i}
                     d={stroke.d}
                     strokeWidth={stroke.width}
