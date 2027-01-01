@@ -15,6 +15,7 @@ import Invite from './Invite.jsx';
 import PlayerSlip from './PlayerSlip.jsx';
 import Runner from './Runner.jsx';
 import SmallCard from './SmallCard.jsx';
+import { nameSeed } from './usePrepareEveryone.js';
 import { latestItem, leadingColors, standings } from './standings.js';
 
 function scoreOf({ stage, done, bingos }) {
@@ -54,7 +55,7 @@ function Row({ row, year, user }) {
                 <div className={styles.text}>
                     <div className={styles.line}>
                         <span className={styles.name} style={{ '--letters': Math.max(longestWord, 10) }}>
-                            <Lettering fixed seed={`${id}-everyone`} ink={INK.name} tool={isScratch ? 'toothpick' : color}>{name}</Lettering>
+                            <Lettering fixed seed={nameSeed(id)} ink={INK.name} tool={isScratch ? 'toothpick' : color}>{name}</Lettering>
                         </span>
                         <span className={styles.score}>{scoreOf(row)}</span>
                     </div>

@@ -1,5 +1,6 @@
 import { Link, useMatch } from 'react-router';
 import { useUser } from '../data/queries.js';
+import { usePrepareEveryone } from '../everyone/usePrepareEveryone.js';
 import styles from './Tabs.module.css';
 
 // The places in the app, kept to the same year when going between them
@@ -8,6 +9,7 @@ export default function Tabs({ me }) {
     const cardPage = useMatch('/cards/:userId/:year');
     const everyonePage = useMatch('/everyone/:year?');
     const year = Number((cardPage ?? everyonePage)?.params.year);
+    usePrepareEveryone(year);
     const tabs = [
         ['My card', user.years.includes(year) ? `/cards/${me.id}/${year}` : '/', cardPage?.params.userId === me.id],
         ['Everyone', year ? `/everyone/${year}` : '/everyone', Boolean(everyonePage)]

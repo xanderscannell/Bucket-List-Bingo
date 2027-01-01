@@ -138,7 +138,7 @@ frontend/src/
   tokens.css
 ```
 
-**`ink/` is the core.** Each mark is generated from a seed made of the player and the square, so your scribble looks the same on every visit and on everyone's screen, and no two are alike. A generator is a plain function from seed and size to an SVG path, so it can be tested, and it also works in print. We write it ourselves: Rough.js makes a well-known generic sketchy look, and here the marks are the whole identity.
+**`ink/` is the core.** Each mark is generated from a seed made of the player and the square, so your scribble looks the same on every visit and on everyone's screen, and no two are alike. A generator is a plain function from seed and size to an SVG path, so it can be tested, and it also works in print. We write it ourselves: Rough.js makes a well-known generic sketchy look, and here the marks are the whole identity. The strokes go to the browser as one piece of SVG, not as React elements: a card has over 800, and making those froze the app when switching screens.
 
 | Decision | Choice | Why |
 | --- | --- | --- |

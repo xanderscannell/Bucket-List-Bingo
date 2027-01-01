@@ -50,6 +50,34 @@ function FreeSquare({ seed, height, words, tool, drawn }) {
     );
 }
 
+// The ring around one line of five. It is only worked out once there is a bingo.
+function Ring({ line, seed, height, words, drawn }) {
+    const wasDrawn = useRef(drawn);
+    wasDrawn.current ||= drawn;
+    const isNeeded = wasDrawn.current;
+    const strokes = useMemo(() => {
+        if (!isNeeded) return [];
+        const centre = (position) => [(position % 5) * 100 + 50, Math.floor(position / 5) * height + height / 2];
+        const [from, to] = [centre(line[0]), centre(line[4])];
+        const radius = from[1] === to[1] ? height / 2 - 1 : 47;
+        const end = from[0] === to[0] ? height / 2 - 2 : 50;
+        return ring(seed, from, to, radius, end, words);
+    }, [isNeeded, line, seed, height, words]);
+    return (
+        <Mark
+            firm
+            ink={INK.ring}
+            className={styles.ring}
+            strokes={strokes}
+            width={500}
+            height={height * 5}
+            drawn={drawn}
+            duration={RING_TIME}
+            delay={SCRIBBLE_TIME + 80}
+        />
+    );
+}
+
 // The 5x5 card. Without `card` it is only the ruled grid, for while it loads.
 // `making` is while it is being written, `writing` the square that is, and `isCut` while its squares are in pieces.
 export default function Card({ seed, card, making = false, writing = null, isCut = false, canOpen, onOpen }) {
@@ -60,23 +88,13 @@ export default function Card({ seed, card, making = false, writing = null, isCut
     const gridStrokes = useMemo(() => grid(`${seed}-grid`, 5, 5, 100, height), [seed, height]);
     const element = useRef(null);
     const words = useWordBoxes(element, card?.items, height);
-    const rings = useMemo(() => {
-        // All words, from where they are in their square to where that is on the card
-        const all = Object.entries(words).flatMap(([key, boxes]) => {
-            const position = key === 'free' ? FREE_POSITION : toPosition(Number(key));
-            return boxes.map(box => ({
-                ...box, x: box.x + (position % 5) * 100, y: box.y + Math.floor(position / 5) * height
-            }));
-        });
-        const centre = (position) => [(position % 5) * 100 + 50, Math.floor(position / 5) * height + height / 2];
-        return ALL_LINES.map(line => {
-            const key = line.join('-');
-            const [from, to] = [centre(line[0]), centre(line[4])];
-            const radius = from[1] === to[1] ? height / 2 - 1 : 47;
-            const end = from[0] === to[0] ? height / 2 - 2 : 50;
-            return { key, strokes: ring(`${seed}-${key}`, from, to, radius, end, all) };
-        });
-    }, [seed, height, words]);
+    // All words, from where they are in their square to where that is on the card
+    const allWords = useMemo(() => Object.entries(words).flatMap(([key, boxes]) => {
+        const position = key === 'free' ? FREE_POSITION : toPosition(Number(key));
+        return boxes.map(box => ({
+            ...box, x: box.x + (position % 5) * 100, y: box.y + Math.floor(position / 5) * height
+        }));
+    }), [words, height]);
     const marked = card?.markedCells ?? [];
     const ringed = new Set(completedLines(marked).map(line => line.join('-')));
 
@@ -111,20 +129,10 @@ export default function Card({ seed, card, making = false, writing = null, isCut
                 </div>
             )}
             <Mark ink={INK.grid} key={tool} firm strokes={gridStrokes} width={500} height={height * 5} drawn={!isCut && isDrawn} />
-            {card && rings.map(({ key, strokes }) => (
-                <Mark
-                    key={`${tool}-${key}`}
-                    firm
-                    ink={INK.ring}
-                    className={styles.ring}
-                    strokes={strokes}
-                    width={500}
-                    height={height * 5}
-                    drawn={ringed.has(key) && isDrawn}
-                    duration={RING_TIME}
-                    delay={SCRIBBLE_TIME + 80}
-                />
-            ))}
+            {card && ALL_LINES.map(line => {
+                const key = line.join('-');
+                return <Ring key={`${tool}-${key}`} line={line} seed={`${seed}-${key}`} height={height} words={allWords} drawn={ringed.has(key) && isDrawn} />;
+            })}
         </div>
     );
 }

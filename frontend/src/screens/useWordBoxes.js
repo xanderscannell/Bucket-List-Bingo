@@ -22,10 +22,19 @@ function measure(square, height) {
         }));
 }
 
+// Where the words of a card were last, for when it is opened again. The width of
+// the window goes with it, as that decides the layout.
+const known = new WeakMap();
+
+function recall(items, height) {
+    const last = items && known.get(items);
+    return last?.height === height && last.width === window.innerWidth ? last.boxes : {};
+}
+
 // The words in all squares, by the squares' data-square. Measured again when
 // they are laid out differently.
 export function useWordBoxes(card, items, height) {
-    const [boxes, setBoxes] = useState({});
+    const [boxes, setBoxes] = useState(() => recall(items, height));
 
     useLayoutEffect(() => {
         if (!items) return;
@@ -53,6 +62,10 @@ export function useWordBoxes(card, items, height) {
             observer.disconnect();
         };
     }, [items, height]);
+
+    useLayoutEffect(() => {
+        if (items) known.set(items, { boxes, height, width: window.innerWidth });
+    }, [items, boxes, height]);
 
     return boxes;
 }

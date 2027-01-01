@@ -30,7 +30,10 @@ function useFromList(listKey, find) {
     };
 }
 
-export const useUsers = () => useQuery({ queryKey: usersKey, queryFn: api.getUsers });
+const usersQuery = { queryKey: usersKey, queryFn: api.getUsers };
+const cardsQuery = (year) => ({ queryKey: cardsKey(year), queryFn: () => api.getCards(year) });
+
+export const useUsers = () => useQuery(usersQuery);
 
 export const useUser = (userId) => useQuery({
     queryKey: ['user', userId],
@@ -40,11 +43,16 @@ export const useUser = (userId) => useQuery({
 
 // Everyone's cards for a year
 export const useCards = (year) => useQuery({
-    queryKey: cardsKey(year),
-    queryFn: () => api.getCards(year),
+    ...cardsQuery(year),
     enabled: Boolean(year),
     refetchInterval: CHECK_AGAIN
 });
+
+// Loads what Everyone shows, unless it is there. Returns the users.
+export async function loadEveryone(client, year) {
+    const [users] = await Promise.all([client.ensureQueryData(usersQuery), client.ensureQueryData(cardsQuery(year))]);
+    return users;
+}
 
 // For after inviting or deleting someone
 export function useCheckPlayers() {

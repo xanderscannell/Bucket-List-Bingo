@@ -17,7 +17,13 @@ function loadFont() {
     return font;
 }
 
-const traced = new Map(); // words traced before
+const traced = new Map(); // words traced before, by seed and word
+
+// Traces a word before it is shown, so that it is there at once
+export const prepareWord = (word, seed) => loadFont().then(() => { trace(word, seed); });
+
+// The seed of each word of a text
+export const seedOf = (seed, index) => `${seed}-${index}`;
 
 // Traces a word. Sizes are in ems, so that it fits any text size.
 function trace(word, seed) {
@@ -58,7 +64,7 @@ function traceNew(word, seed) {
 }
 
 function Word({ word, seed, ink, tool, fixed }) {
-    const [drawing, setDrawing] = useState(null);
+    const [drawing, setDrawing] = useState(() => traced.get(`${seed}/${word}`) ?? null);
     const [failed, setFailed] = useState(false);
     const isDrawn = useRedraw(tool);
 
@@ -95,6 +101,6 @@ function Word({ word, seed, ink, tool, fixed }) {
 // To a screen reader, and for copying, they are ordinary text.
 export default function Lettering({ children: text, seed, ink = 'hand', tool, fixed = false }) {
     return text.split(' ').map((word, i) => (
-        <span key={i}>{i > 0 && ' '}<Word word={word} seed={`${seed}-${i}`} ink={ink} tool={tool} fixed={fixed} /></span>
+        <span key={i}>{i > 0 && ' '}<Word word={word} seed={seedOf(seed, i)} ink={ink} tool={tool} fixed={fixed} /></span>
     ));
 }

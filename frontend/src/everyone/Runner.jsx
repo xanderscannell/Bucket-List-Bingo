@@ -5,6 +5,7 @@ import { pace, run } from '../ink/marks.js';
 import { INK } from '../inks.js';
 import { useIsScratch } from '../theme.js';
 import { prefersReducedMotion, useMedia } from '../useMedia.js';
+import { whenQuiet } from '../whenQuiet.js';
 import styles from './Runner.module.css';
 
 const DELAY = 200;
@@ -12,17 +13,6 @@ const DELAY = 200;
 // How far each line has been drawn since the app was opened. The race is run
 // once. After that only new squares are drawn.
 const drawnBefore = new Map();
-
-// Calls back when the browser has nothing else to do, or after a while anyway.
-// Safari can't tell. Returns a function that calls it off.
-function whenQuiet(callback) {
-    if (!window.requestIdleCallback) {
-        const timer = setTimeout(callback, 200);
-        return () => clearTimeout(timer);
-    }
-    const request = requestIdleCallback(callback, { timeout: 1500 });
-    return () => cancelIdleCallback(request);
-}
 
 function Line({ seed, bingos }) {
     const isPhone = useMedia('(max-width: 640px)');
