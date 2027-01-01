@@ -57,7 +57,7 @@ docker logs --tail 50 bingo-web-1                              # logs
 
 Everyone needs a personal link to sign in. This makes a player an admin and prints a link
 for them (add `--new` if they aren't a player yet). Open it after the site's address, as in
-`https://example.com/join#...`. An admin makes everyone else's links in the app, under Players.
+`https://example.com/join#...`. An admin makes everyone else's links in the app, on the Everyone page.
 
 ```bash
 docker exec bingo-web-1 python make_admin.py "Sam"

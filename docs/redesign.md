@@ -1,6 +1,6 @@
 # Redesign plan
 
-Status: steps 1 to 7 are done on the `redesign` branch. Printing is done too. What is left of step 8 is clean-up. Written 2026-12-31.
+Status: steps 1 to 7 are done on the `redesign` branch. Printing and clean-up (step 8) are done too. What is left is trying it on a real phone, and releasing it. Written 2026-12-31.
 
 ## The idea
 
@@ -88,7 +88,7 @@ No fake wood, torn edges, coffee stains, spiral binding or curled corners. The c
 
 ## Screens
 
-Five views and a fullscreen modal become three places and one ritual.
+Five views and a fullscreen modal become two places and one ritual.
 
 **1. My card** (home). The card is nearly the whole screen. Tapping a square lifts it into a sheet with its story, date and photos.
 
@@ -103,7 +103,7 @@ desk in player's colour
 | +----+----+----+----+----+
 | |    |    |FREE|    |    |
 +--------------------------+
-  My card   Everyone   Year
+  My card   Everyone
 ```
 
 **2. Everyone.** A race between pencils, on one sheet. Replaces Overview, Switch User, Players and the fullscreen card.
@@ -141,13 +141,19 @@ On phones, squares are taller than they are wide. The longest item on the real c
 ```
 frontend/src/
   ink/        Marks: scribble, ring, tally, grid. Path generators plus one <Mark> component
-  paper/      Surfaces: Desk, Sheet, Square, Photo. Tilt, layering, springs
-  ui/         Button, Field, Dialog, Tabs. Quiet and accessible
-  data/       API calls and queries
-  screens/    Card, Home, sign-in, tabs
-  everyone/   The race, and managing players
+  lettering/  Names in sketched bubble letters, traced from our own font
+  paper/      Desk, slips, photos, and a card moving between screens
+  scratch/    The foil and glitter of scratch art
+  ui/         Button, and a link to copy
+  data/       API queries
+  screens/    My card and what is on it, sign-in, tabs
   making/     Writing and shuffling a card
-  bingo.js    Stays: the rules and their tests
+  everyone/   The race, and what admins do
+  board/      The corkboard
+  print/      Printed cards
+  bingo.js    The rules, with their tests
+  inks.js     Which parts are print and which are hand ink
+  theme.js    Paper or scratch art
   tokens.css
 ```
 

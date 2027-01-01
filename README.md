@@ -1,35 +1,15 @@
-# Bucket List Bingo - Flask Backend Edition
+# Bucket List Bingo
 
-A family-friendly bucket list bingo application with Flask backend for multi-device sync!
+A bingo card of 24 things to do this year, for family and friends. Color in a square when you've done it, and see how everyone else is getting on.
 
 ## Features
 
-- 🎯 **Create Custom Bingo Cards** - Add 24 personalized bucket list items
-- 🎲 **Visual Randomizer** - Fun animated randomization of your bingo card
-- 📅 **A Card per Year** - Start a new card each year and keep the old ones
-- 👥 **Multi-User Support** - Create and manage multiple users/family members
-- 📸 **Completion Details** - Add photos, dates, and stories to completed items
-  - Upload multiple photos per item
-  - Record completion dates
-  - Write notes and stories about your achievements
-  - View others' completion details and photos
-- 📊 **Statistics & Leaderboards** - Track progress with:
-  - Items completed leaderboard
-  - Bingos achieved leaderboard
-  - Visual overview of all users' cards with photo indicators
-  - Click any card to view in fullscreen
-- 💾 **Automatic Sync** - Access your cards from any device on your network
-- 🏆 **Bingo Detection** - Automatically counts rows, columns, and diagonals
-- 🖨️ **Print Support** - Print your bingo cards
-
-## What's New?
-
-This version replaces localStorage with a Flask backend and SQLite database, enabling:
-- ✅ Access your bingo cards from any device
-- ✅ Automatic sync across all devices
-- ✅ Centralized family data storage
-- ✅ No more losing data when clearing browser cache
-- ✅ Real-time statistics and leaderboards
+- **A card per year**: write 24 goals straight on the card, then cut it up and shuffle it. Older cards are kept.
+- **Color it in**: a finished square gets colored in with your own pencil. Add the date, the story and photos. Bingos get a ring around them.
+- **Everyone**: a race between everyone's pencils, and a corkboard with a polaroid of everything that was done.
+- **Scratch art**: pick the toothpick instead of a pencil for a dark look, where you scratch off the squares to reveal the colors.
+- **Printing**: print a card as it is, or blank to color in by hand.
+- **No passwords**: everyone signs in with a personal link, on as many devices as they like.
 
 ## Quick Start
 
@@ -80,7 +60,7 @@ Players sign in with a personal link. Make yourself the first player and admin:
 python make_admin.py "Your Name" --new
 ```
 
-Open the link it prints after `http://localhost:5000`. Then use "Invite Someone" on the Players page to make links for everyone else. To make an existing player the admin, leave out `--new`.
+Open the link it prints after `http://localhost:5000`. Then use "Invite someone" on the Everyone page to make links for everyone else. To make an existing player the admin, leave out `--new`.
 
 ## Upgrading
 
@@ -111,24 +91,13 @@ To make this accessible from anywhere (not just your local network), you can dep
 
 ## How to Use
 
-1. **Create Your Card** - Open your personal link and fill in 24 bucket list items
-2. **Randomize** - Click the "Randomize!" button to shuffle your card (one-time only)
-3. **Mark Progress & Add Details** - Click on any cell to:
-   - Mark it as complete
-   - Upload photos of your achievement
-   - Record the completion date
-   - Write notes and stories about the experience
-   - Or just quickly mark it complete without details
-4. **View Others' Achievements** - In the Statistics tab:
-   - Click any user's card to view it in fullscreen
-   - Click their completed items to see photos, dates, and stories
-   - Photos can be clicked to view full-size
-5. **View Statistics** - Check the "Statistics" tab to see:
-   - Rankings by items completed
-   - Rankings by bingos achieved
-   - Visual overview of all users' progress
-   - 📷 icon indicates items with photos
-6. **Players** - Look at anyone's cards, or sign in on another device with "Add a device"
+1. **Make your card**: open your personal link and tap "Start writing". It saves as you write, and you can paste a list of goals.
+2. **Shuffle it**: when all 24 are written, tap "Cut it up", give the pile a stir and lay the squares out. That is the order for the whole year.
+3. **Color in squares**: tap a square when you've done it, and add the date, the story and photos if you like.
+4. **Look at Everyone**: see who is ahead, tap a player to see their card, or tap a polaroid to read its story.
+5. **Below your card**: print it, start over, sign in on another device, sign out, or pick another pencil.
+
+Admins also have "New link" and "Delete" under each player, and "Invite someone" below the race.
 
 ## Project Structure
 
@@ -149,7 +118,7 @@ bucket_list_bingo/
 │   └── bingo.db                 # SQLite database (created automatically)
 └── frontend/                     # React app, built with Vite
     ├── public/                  # Icons
-    └── src/                     # Components, views and styles
+    └── src/                     # The app. docs/redesign.md explains the design and the folders
 ```
 
 ## API Endpoints
@@ -160,7 +129,7 @@ See [docs/api.md](docs/api.md).
 
 The application uses SQLite (stored in `instance/bingo.db`) with these tables:
 
-- **users** - User information (id, name, created_at)
+- **users** - Players (name, pencil color, whether they are an admin)
 - **bingo_data** - Bingo card items, one row per user and year (items as JSON)
 - **progress** - Progress on each card, one row per user and year, including:
   - Marked cells (which items are completed)
@@ -186,7 +155,7 @@ app.run(debug=debug, host='0.0.0.0', port=5001)  # Change to 5001 or any availab
 
 ### Database errors?
 
-Delete `instance/bingo.db` and restart the server - it will create a fresh database.
+Don't delete `instance/bingo.db`: it holds everyone's cards, stories and photos. Stop the server, copy the file somewhere safe, and read the error the server prints when it starts. If the file is damaged, put back a backup. On the live server, backups are made before every deploy: see [deploy/README.md](deploy/README.md).
 
 ### Database getting too large?
 
@@ -228,4 +197,4 @@ export SECRET_KEY="your-super-secret-random-key-here"
 
 ## Credits
 
-Built with Flask, SQLAlchemy, and lots of family fun! 🎉
+Built with Flask, SQLAlchemy, React and lots of family fun! 🎉

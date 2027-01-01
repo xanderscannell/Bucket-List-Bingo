@@ -54,7 +54,7 @@ Before the session ends:
 ## Current Focus
 
 **Phase**: Maintenance & Enhancement
-**Working on**: Bug fixes and UX polish (timezone handling, activity feed, modals)
+**Working on**: The frontend redesign on the `redesign` branch. Read `docs/redesign.md` before changing the frontend
 **Key constraint**: React and Vite frontend in `frontend/` (open to ambitious UI work), simple Flask and SQLite backend
 
 ## Reference

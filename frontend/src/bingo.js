@@ -22,8 +22,6 @@ export function completedLines(markedCells) {
 
 export const countBingos = (markedCells) => completedLines(markedCells).length;
 
-export const bingoPositions = (markedCells) => new Set(completedLines(markedCells).flat());
-
 export const hasPhotos = (details) => Boolean(details?.photos?.length);
 
 // The finished squares in the order they were done. Those without a date come

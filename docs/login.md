@@ -38,6 +38,6 @@ Everyone is signed out at once, so do these right after the deploy:
 
 1. On the server: `docker exec bingo-web-1 python make_admin.py "Your Name"`, with `--new` if you aren't a player yet.
 2. Open the link it prints after the site's address.
-3. Under Players, use "Get link" for each player and send it to them.
+3. On the Everyone page, use "New link" for each player and send it to them.
 
 Going back to a release from before this one opens the site to everyone again. Links and devices are kept.

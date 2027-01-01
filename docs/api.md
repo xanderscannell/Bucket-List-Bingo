@@ -154,7 +154,7 @@ is no card, and `card` is null. Without `items` the card is an empty draft.
 ```
 
 - `items` is for a client that has chosen the order itself. It must hold exactly the card's items.
-- `again` allows another shuffle, and clears the progress. The current UI uses it in developer mode.
+- `again` allows another shuffle, and clears the progress.
 
 ### Complete or edit a square
 
