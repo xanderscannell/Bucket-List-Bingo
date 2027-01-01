@@ -3,7 +3,6 @@
     padding: 6px 18px;
     border: 2px solid var(--print);
     border-radius: 6px;
-    background: none;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
@@ -12,6 +11,10 @@
 
 .button:active { transform: scale(0.97); }
 .button:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* Not on .button: the color of the main button is in inks.css, and which of the two
+   files comes last isn't fixed */
+.plain, .quiet { background: none; }
 
 .hand {
     min-height: 54px;
