@@ -5,9 +5,11 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Route } from '
 import { RouterProvider } from 'react-router/dom';
 import '@fontsource-variable/shantell-sans/full.css';
 import './tokens.css';
+import './paper/blending.css';
 import { queryClient } from './data/queries.js';
 import { showLook } from './theme.js';
 import { preparePaper } from './ink/tooth.js';
+import { prepareBlending } from './paper/blending.js';
 import EveryoneScreen from './everyone/EveryoneScreen.jsx';
 import CardScreen from './screens/CardScreen.jsx';
 import Home from './screens/Home.jsx';
@@ -16,6 +18,7 @@ import SignedIn from './screens/SignedIn.jsx';
 
 showLook();
 preparePaper();
+prepareBlending();
 
 const router = createBrowserRouter(createRoutesFromElements(
     <>

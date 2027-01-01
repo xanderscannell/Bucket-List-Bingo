@@ -1,9 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { prefersReducedMotion } from '../useMedia.js';
-
-// The browser's view transitions could do this, but they blend two pictures of the
-// whole window in every frame. Without a fast graphics card that is about 25 frames
-// a second. Moving one element is always smooth.
+import { isBlending } from './blending.js';
 
 const TIME = 380;
 const SAME_MOMENT = 100; // ms between leaving one place and showing up in another
@@ -13,14 +10,15 @@ const left = new Map();
 
 // Moves a piece of paper from where it was on the last screen to where it is on
 // this one: a small card that is opened becomes the full sheet, and the other way
-// round. Both use the same id. The element must be a stacking context of its own,
+// round. Both use the same id. For devices where the browser's own view transitions
+// are too slow, see blending.js. The element must be a stacking context of its own,
 // and has `data-flying` on the way.
 export function useFlight(element, id) {
     useLayoutEffect(() => {
         const paper = element.current;
         if (!id || !paper) return;
         const from = left.get(id);
-        const isComing = from && performance.now() - from.time < SAME_MOMENT && !prefersReducedMotion();
+        const isComing = from && !isBlending() && performance.now() - from.time < SAME_MOMENT && !prefersReducedMotion();
         let animation = null;
         let isWaiting = Boolean(isComing);
         // Just before it is first shown, when the page has been scrolled to its place
