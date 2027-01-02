@@ -14,11 +14,13 @@ database.
 | Path | Holds |
 |---|---|
 | `/home/mike/git/Bucket-List-Bingo` | Checkout the image is built from |
-| `/opt/bingo` | Installed copies of `deploy.sh` and `docker-compose.yml` |
+| `/opt/bingo` | Installed copies of `deploy.sh`, `backup.sh` and `docker-compose.yml` |
+| `/etc/cron.d/bingo-backups` | Installed copy of `bingo-backups.cron` |
 | `/var/lib/bingo/bingo.db` | Live database (directory owned by uid 10001) |
 | `/var/backups/bingo` | The last 14 pre-deploy backups |
+| `/var/backups/xc` | 14 days of nightly backups, beside the other apps' |
 
-**Changes to `deploy.sh` or `docker-compose.yml` don't deploy themselves.** This is
+**Changes to `deploy.sh`, `backup.sh`, `bingo-backups.cron` or `docker-compose.yml` don't deploy themselves.** This is
 deliberate: they run as root, so a push to the repo must not be able to change them.
 Review the change, then install it as root:
 
@@ -26,6 +28,8 @@ Review the change, then install it as root:
 cd /home/mike/git/Bucket-List-Bingo
 install -d /opt/bingo
 install -m 755 deploy/deploy.sh /opt/bingo/deploy.sh
+install -m 755 deploy/backup.sh /opt/bingo/backup.sh
+install -m 644 deploy/bingo-backups.cron /etc/cron.d/bingo-backups
 install -m 644 docker-compose.yml /opt/bingo/docker-compose.yml
 ```
 
@@ -63,11 +67,23 @@ for them (add `--new` if they aren't a player yet). Open it after the site's add
 docker exec bingo-web-1 python make_admin.py "Sam"
 ```
 
-To restore a backup:
+## Backups
+
+Cron runs [backup.sh](backup.sh) every night at 03:55 UTC. It writes
+`/var/backups/xc/bingo-<date>-<time>.dump`, a plain SQLite database in spite of its name,
+and logs to `/var/log/bingo-backups.log`. The name and folder are what HuronXC's
+`pull-backups.ps1` looks for: it copies the backups to a computer at home every day and keeps
+90 days of them. See "Backups" in the HuronXC README.
+
+`deploy.sh` also makes a backup before each deploy, which stays on the server.
+
+To make one now, as root: `/opt/bingo/backup.sh`
+
+To restore either kind (this replaces the live data):
 
 ```bash
 docker stop bingo-web-1
-install -o 10001 -g 10001 -m 600 /var/backups/bingo/<file>.db /var/lib/bingo/bingo.db
+install -o 10001 -g 10001 -m 600 <backup file> /var/lib/bingo/bingo.db
 docker start bingo-web-1
 ```
 

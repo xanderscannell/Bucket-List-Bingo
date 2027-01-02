@@ -1,0 +1,4 @@
+# Nightly backup of Bucket List Bingo; 14 days kept. Lands beside the XC dumps so
+# HuronXC's pull-backups.ps1 copies it off. See deploy/README.md in its repo.
+BACKUP_GROUP=xcbackup
+55 3 * * * root /opt/bingo/backup.sh >> /var/log/bingo-backups.log 2>&1
